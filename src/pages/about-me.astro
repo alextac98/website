@@ -21,9 +21,9 @@ if (aboutIndex.data.draft) {
   image={image}
 >
   <section class="section-sm">
-    <div class="container">
+    <div class="site-width">
       <div class="row justify-center">
-        <div class="text-center md:col-10 lg:col-7">
+        <div class="lg:col-10">
           {
             image && show_image !== false && (
               <ImageMod
@@ -36,8 +36,8 @@ if (aboutIndex.data.draft) {
               />
             )
           }
-          <h2 set:html={markdownify(title)} class="h3 mb-6" />
-          <div class="content">
+          <h1 set:html={markdownify(title)} class="mb-6 text-center" />
+          <div class="content [&_h2]:scroll-mt-28">
             <Content />
           </div>
         </div>

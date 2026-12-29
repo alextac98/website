@@ -3,12 +3,7 @@
     {
       "name": "About Me",
       "url": "/about-me",
-      "hasChildren": true,
       "children": [
-        {
-          "name": "About Me",
-          "url": "/about-me"
-        },
         {
           "name": "Publications",
           "url": "https://scholar.google.com/citations?user=kqvM1s4AAAAJ&hl=en&oi=ao"
@@ -16,10 +11,6 @@
         {
           "name": "Awards",
           "url": "/awards"
-        },
-        {
-          "name": "Resume",
-          "url": "/resume"
         }
       ]
     },
@@ -30,6 +21,10 @@
     {
       "name": "Blog",
       "url": "/blog"
+    },
+    {
+      "name": "Resume",
+      "url": "/resume"
     }
   ]
 }

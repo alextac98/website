@@ -89,27 +89,20 @@ const homepageCollection = defineCollection({
     banner: z.object({
       title: z.string(),
       content: z.string(),
-      button: z.object({
-        enable: z.boolean(),
-        label: z.string(),
-        link: z.string(),
-      }),
+      background: z.string(),
     }),
-    mosaic: z.object({
-      columns: z.number().default(12),
-      rows: z.number().default(2),
-      rowHeight: z.number().default(100),
-      animationDuration: z.number().default(0.25),
-      categories: z.array(
+    selected_work: z
+      .array(
         z.object({
           title: z.string(),
           image: z.string(),
+          wordmark: z.boolean().default(false),
+          description: z.string(),
+          action: z.string(),
           link: z.string(),
-          colSpan: z.number().optional(),
-          rowSpan: z.number().optional(),
         }),
-      ),
-    }),
+      )
+      .length(3),
     aboutme: z.object({
       title: z.string(),
       short: z.string(),
@@ -187,7 +180,6 @@ const ctaSectionCollection = defineCollection({
     enable: z.boolean(),
     title: z.string(),
     description: z.string(),
-    image: z.string(),
     button: z.object({
       enable: z.boolean(),
       label: z.string(),

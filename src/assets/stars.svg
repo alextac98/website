@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="1116" viewBox="0 0 540 1116">
+  <g id="sky">
+    <!-- Round line caps give each point a consistent size across the sky. -->
+    <g stroke-linecap="round" stroke="#b4d6ff">
+      <path opacity=".46" stroke-width="1.3" d="
+        M19 43h0 M81 12h0 M116 75h0 M147 46h0 M209 19h0 M226 52h0 M304 83h0
+        M332 17h0 M392 56h0 M467 7h0 M482 23h0 M515 67h0
+        M34 111h0 M79 169h0 M126 132h0 M180 99h0 M196 149h0 M246 113h0
+        M280 125h0 M310 158h0 M362 101h0 M438 137h0 M454 161h0 M495 110h0 M532 152h0
+        M9 202h0 M42 240h0 M88 212h0 M117 251h0 M138 197h0 M159 180h0 M233 233h0
+        M262 188h0 M296 237h0 M367 194h0 M389 206h0 M410 249h0 M449 223h0 M501 199h0
+        M20 344h0 M64 287h0 M92 308h0 M136 355h0 M165 295h0 M208 309h0
+        M237 340h0 M265 296h0 M329 279h0 M360 338h0 M411 304h0 M438 348h0
+        M476 318h0 M501 283h0 M521 262h0 M514 350h0"/>
+      <path stroke-width="2" opacity=".76" d="
+        M35 269h0 M71 73h0 M187 262h0 M252 7h0 M280 348h0 M334 219h0
+        M407 91h0 M475 184h0 M490 337h0 M411 281h0 M89 355h0 M140 114h0 M256 163h0"/>
+      <path stroke="#ffe0ae" stroke-width="2.4" opacity=".9" d="M45 149h0 M202 82h0 M311 315h0 M472 60h0 M503 247h0"/>
+    </g>
+    <path fill="#d5ebff" d="M349 56q.5 5 4 5-3.5 0-4 5-.5-5-4-5 3.5 0 4-5M114 217q.5 4 3.5 4-3 0-3.5 4-.5-4-3.5-4 3 0 3.5-4"/>
+  </g>
+  <use href="#sky" transform="translate(540 372) scale(-1 1)" opacity=".77"/>
+  <use href="#sky" transform="translate(0 1116) scale(1 -1)" opacity=".56"/>
+</svg>

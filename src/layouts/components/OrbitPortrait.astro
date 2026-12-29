@@ -1,0 +1,215 @@
+---
+import { Image } from "astro:assets";
+import Astronaut from "@/components/Astronaut.astro";
+import portrait from "@/assets/alex-tacescu.jpg";
+---
+
+<div class="portrait">
+  <svg class="sparkles" viewBox="0 0 280 280" aria-hidden="true" fill="#a4ccff"
+    ><circle cx="15" cy="96" r="1.5"></circle><circle cx="47" cy="40" r="1.1"
+    ></circle><circle cx="253" cy="113" r="1.6"></circle><circle
+      cx="146"
+      cy="263"
+      r="1"></circle><path
+      d="M100 18q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6M30 171q0 7 5 7-5 0-5 7 0-7-5-7 5 0 5-7"
+    ></path></svg
+  >
+  <svg class="orbit" viewBox="0 0 240 240" fill="none" aria-hidden="true"
+    ><path
+      d="M 11.45 52.17 A 128 53 32 0 1 228.55 187.83"
+      stroke="#7391b1"
+      stroke-width="1"></path><path
+      d="M195 22q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10"
+      fill="#e87c38"></path><circle cx="207" cy="48" r="1.8" fill="#336493"
+    ></circle><circle cx="33" cy="181" r="2.2" fill="#e87c38"></circle></svg
+  >
+  <div class="crop">
+    <Image
+      src={portrait}
+      width={800}
+      format="webp"
+      alt="Alex Tacescu"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  <svg class="orbit" viewBox="0 0 240 240" fill="none" aria-hidden="true"
+    ><path
+      d="M 11.45 52.17 A 128 53 32 0 0 228.55 187.83"
+      stroke="#fff"
+      stroke-width="1.65"></path><path
+      d="M 11.45 52.17 A 128 53 32 0 0 228.55 187.83"
+      stroke="#7391b1"
+      stroke-width="1"></path></svg
+  >
+  <a
+    class="spaceman"
+    aria-label="Meet 33662 Tacescu, the asteroid named after me"
+    href="/awards/asteroid-tacescu"
+    ><svg viewBox="0 0 90 100" aria-hidden="true"><Astronaut /></svg><span
+      >33662 Tacescu ↗</span
+    ></a
+  >
+</div>
+<style>
+  .portrait {
+    position: relative;
+    isolation: isolate;
+    margin-left: 3cqw;
+    max-width: 460px;
+    aspect-ratio: 1;
+  }
+  :global(.dark) .portrait::before {
+    content: "";
+    position: absolute;
+    inset: -12%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, #213958, transparent);
+  }
+  .crop {
+    position: absolute;
+    inset: 10.5%;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #94c9ff42;
+  }
+  /* Frame a 1090px square of the 1600px portrait, above the shirt logo. */
+  .crop img {
+    position: absolute;
+    width: 146.79%;
+    max-width: none;
+    left: -28.44%;
+    top: -13.3%;
+  }
+  .orbit,
+  .sparkles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    pointer-events: none;
+    transform: rotate(var(--tilt, 0deg));
+  }
+  .sparkles {
+    inset: -9%;
+    width: 118%;
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+  }
+  :global(.dark) .sparkles {
+    opacity: 0.85;
+  }
+  :global(.dark) .orbit path[stroke="#7391b1"] {
+    stroke: #aac9f2;
+  }
+  .spaceman {
+    position: absolute;
+    right: 1%;
+    bottom: 4%;
+    width: 25%;
+    border-radius: 50%;
+    transform: rotate(19deg);
+    translate: var(--mx, 0px) var(--my, 0px);
+  }
+  .spaceman span {
+    position: absolute;
+    top: 98%;
+    right: -4%;
+    font-size: clamp(12px, 2cqw, 16px);
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .spaceman:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .orbit,
+    .sparkles,
+    .spaceman {
+      transition:
+        transform 0.5s ease-out,
+        translate 0.5s ease-out;
+    }
+    .spaceman:is(:hover, :focus-visible) {
+      transform: translateY(-4px);
+    }
+  }
+  @container (max-width: 560px) {
+    :global(.dark) .portrait::before {
+      inset: -9%;
+    }
+    .portrait {
+      position: absolute;
+      top: 0;
+      right: -1cqw;
+      width: 33cqw;
+      margin: 0;
+    }
+    .spaceman {
+      width: 34%;
+      bottom: 2%;
+      right: -2%;
+    }
+    .spaceman span {
+      display: none;
+    }
+  }
+</style>
+<script>
+  // Follow the same 128 × 53 ellipse and 32° tilt as the two SVG arcs.
+  document.addEventListener("change", (event) => {
+    if (
+      !(
+        event.target instanceof Element &&
+        event.target.matches("[data-theme-switcher]")
+      )
+    )
+      return;
+    const astronaut = document.querySelector<HTMLElement>(".spaceman");
+    if (!astronaut || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    if (astronaut.getAnimations().some((animation) => animation.id === "lap"))
+      return;
+
+    const scale = astronaut.parentElement!.clientWidth / 240;
+    const start = 0.38;
+    const frames = Array.from({ length: 61 }, (_, i) => {
+      const angle = start - (i / 60) * 2 * Math.PI;
+      const x = 128 * scale * (Math.cos(angle) - Math.cos(start));
+      const y = 53 * scale * (Math.sin(angle) - Math.sin(start));
+      return {
+        transform: `rotate(32deg) translate(${x}px, ${y}px) rotate(-13deg)`,
+        zIndex: Math.sin(angle) < 0 ? -1 : 1,
+      };
+    });
+    astronaut.animate(frames, {
+      id: "lap",
+      duration: 2100,
+      easing: "ease-in-out",
+    });
+  });
+
+  document.addEventListener("astro:page-load", () => {
+    const portrait = document.querySelector<HTMLElement>(".portrait");
+    const bio = portrait?.parentElement;
+    if (!portrait || !bio) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    function orbit(x: number, y: number): void {
+      const style = portrait!.style;
+      style.setProperty("--dx", x * 18 + "px");
+      style.setProperty("--dy", y * 18 + "px");
+      style.setProperty("--tilt", y * 9 + "deg");
+      style.setProperty("--mx", y * -16 + "px");
+      style.setProperty("--my", y * 18 + "px");
+    }
+    bio.onpointermove = (event): void => {
+      if (motion.matches || event.pointerType !== "mouse") return;
+      const rect = bio.getBoundingClientRect();
+      orbit(
+        (event.clientX - rect.left) / rect.width - 0.5,
+        (event.clientY - rect.top) / rect.height - 0.5,
+      );
+    };
+    bio.onpointerleave = (): void => orbit(0, 0);
+  });
+</script>

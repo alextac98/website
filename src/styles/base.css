@@ -12,7 +12,7 @@ h3,
 h4,
 h5,
 h6 {
-  @apply font-secondary font-bold leading-tight text-text-dark dark:text-darkmode-text-dark;
+  @apply font-secondary font-extrabold tracking-tight leading-tight text-text-dark dark:text-darkmode-text-dark;
 }
 
 h1,
@@ -60,4 +60,19 @@ blockquote > p {
 
 button {
   @apply cursor-pointer;
+}
+
+:root {
+  /* 5% gutters on small screens, 60px for the social rail on desktop. */
+  --site-width: min(1320px, 100% - min(10%, 120px));
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+.site-width {
+  width: var(--site-width);
+  margin-inline: auto;
 }

@@ -4,18 +4,23 @@ import PageHeader from "@/partials/PageHeader.astro";
 
 const title = "Resume";
 const meta_title = "Resume - Alex Tacescu";
-const description = "View Alex Tacescu's professional resume";
+const description =
+  "Alex Tacescu’s current experience at Lotru, previous work at Inversion, and earlier engineering resume";
 ---
 
 <Base title={title} meta_title={meta_title} description={description}>
   <PageHeader title={title} />
   <section class="section">
-    <div class="container">
+    <div class="site-width">
       <div class="row justify-center">
-        <div class="lg:col-10">
+        <div class="col-12">
           <div class="mb-8 text-center">
-            <p class="mb-6 text-lg">
-              View or download my resume using the links below:
+            <p class="mx-auto mb-6 max-w-prose text-lg">
+              This PDF covers my earlier engineering work. For my time as
+              Director of Software at Inversion and what I'm building at Lotru,
+              <a class="underline underline-offset-4" href="/about-me"
+                >read my latest bio</a
+              >.
             </p>
             <div class="flex flex-wrap justify-center gap-4">
               <a

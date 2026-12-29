@@ -1,19 +1,23 @@
 ---
 enable: true
 title: "Experience & Achievements"
-description: "A snapshot of my journey through robotics, space systems, and engineering innovation."
+description: "From building robots and launching spacecraft to starting Lotru."
 
-# Testimonials
 testimonials:
-  - name: "Inversion Space"
-    designation: "Lead Flight Software Engineer"
+  - name: "Lotru"
+    designation: "Founder & CEO"
+    avatar: "/images/companies/lotru-mark.png"
+    content: "We're building Merlin, a private AI assistant that runs on hardware you own and works with Home Assistant."
+
+  - name: "Inversion"
+    designation: "Director of Software"
     avatar: "/images/companies/inversion.png"
-    content: "Currently leading flight software development for spacecraft systems, building and launching satellites, and contributing to the future of space logistics."
+    content: "I grew the software team from two engineers to eight, led software development for Ray, and designed the software platform for Arc."
 
   - name: "SpaceX"
-    designation: "Software Engineer"
+    designation: "Falcon Flight Software Operations Engineer"
     avatar: "/images/companies/spacex.png"
-    content: "Contributed to software systems supporting crewed missions and helped launch some of humanity's most ambitious space exploration efforts."
+    content: "I led Falcon simulation and supported flight software operations for missions including NASA's DART and Inspiration4."
 
   - name: "The Tonight Show"
     designation: "GE Fallonventions"

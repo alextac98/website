@@ -1,127 +1,84 @@
 ---
+import { IoClose, IoSearch } from "react-icons/io5";
 import Logo from "@/components/Logo.astro";
+import Social from "@/components/Social.astro";
 import ThemeSwitcher from "@/components/ThemeSwitcher.astro";
 import config from "@/config/config.json";
 import menu from "@/config/menu.json";
 import social from "@/config/social.json";
-import Social from "@/components/Social.astro";
-import { IoSearch } from "react-icons/io5";
 
-export interface ChildNavigationLink {
-  name: string;
-  url: string;
-}
-
-export interface NavigationLink {
-  name: string;
-  url: string;
-  hasChildren?: boolean;
-  children?: ChildNavigationLink[];
-}
-
-const { main }: { main: NavigationLink[] } = menu;
 const { settings } = config;
-const { pathname } = Astro.url;
+const pathname = Astro.url.pathname.replace(/\/$/, "") || "/";
+const mobileLinks = [{ name: "Home", url: "/", children: [] }, ...menu.main];
 ---
 
-<header class={`header z-30 ${settings.sticky_header && "sticky top-0"}`}>
-  <nav class="navbar container">
-    <!-- logo -->
-    <div class="order-0">
-      <Logo />
-    </div>
-    <!-- navbar toggler -->
-    <input id="nav-toggle" type="checkbox" class="hidden" />
-    <label
-      for="nav-toggle"
-      class="order-3 cursor-pointer flex items-center lg:hidden text-text-dark dark:text-white lg:order-1"
-    >
-      <svg id="show-button" class="h-6 fill-current block" viewBox="0 0 20 20">
-        <title>Menu Open</title>
-        <path d="M0 3h20v2H0V3z m0 6h20v2H0V9z m0 6h20v2H0V0z"></path>
-      </svg>
-      <svg id="hide-button" class="h-6 fill-current hidden" viewBox="0 0 20 20">
-        <title>Menu Close</title>
-        <polygon
-          points="11 9 22 9 22 11 11 11 11 22 9 22 9 11 -2 11 -2 9 9 9 9 -2 11 -2"
-          transform="rotate(45 10 10)"></polygon>
-      </svg>
-    </label>
-    <!-- /navbar toggler -->
-    <ul
-      id="nav-menu"
-      class="navbar-nav order-3 hidden w-full pb-6 lg:order-1 lg:flex lg:w-auto lg:space-x-2 lg:pb-0 xl:space-x-8"
-    >
-      {
-        main.map((menu) => (
-          <>
-            {menu.hasChildren ? (
-              <li class="nav-item nav-dropdown group relative">
-                <input
-                  type="checkbox"
-                  id={`submenu-${menu.name}`}
-                  class="peer hidden lg:hidden"
-                />
-                <label
-                  for={`submenu-${menu.name}`}
-                  class={`nav-link inline-flex items-center ${
-                    menu.children?.map(({ url }) => url).includes(pathname) ||
-                    menu.children
-                      ?.map(({ url }) => `${url}/`)
-                      .includes(pathname)
-                      ? "active"
-                      : ""
-                  }`}
-                >
-                  {menu.name}
-                  <svg class="h-4 w-4 fill-current" viewBox="0 0 20 20">
-                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z" />
-                  </svg>
-                </label>
-                <ul class="nav-dropdown-list hidden peer-checked:block lg:invisible lg:absolute lg:block lg:opacity-0 lg:group-hover:visible lg:group-hover:opacity-100">
-                  {menu.children?.map((child) => (
-                    <li class="nav-dropdown-item">
+<header
+  class:list={["header z-30", { "sticky top-0": settings.sticky_header }]}
+>
+  <nav class="site-width flex items-center" aria-label="Main">
+    <Logo />
+    <div class="ml-auto flex items-center gap-3 md:gap-6">
+      <div class="hidden items-center gap-[clamp(22px,3vw,36px)] md:flex">
+        {
+          menu.main.map(({ name, url, children }) => (
+            <div class="nav-item">
+              <a
+                href={url}
+                class:list={["nav-link", { "resume-link": url === "/resume" }]}
+                aria-current={pathname === url ? "page" : undefined}
+              >
+                {name}
+              </a>
+              {children && (
+                <>
+                  <button
+                    class="submenu-toggle"
+                    aria-label={`More links for ${name}`}
+                    aria-expanded="false"
+                    aria-controls="about-links"
+                  >
+                    <svg
+                      width="14"
+                      height="10"
+                      viewBox="0 0 14 10"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="m2 2 5 5 5-5"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                    </svg>
+                  </button>
+                  <div class="submenu" id="about-links" hidden>
+                    {children.map((child) => (
                       <a
                         href={child.url}
-                        aria-label={child.name}
-                        class={`nav-dropdown-link block ${
-                          (pathname === `${child.url}/` ||
-                            pathname === child.url) &&
-                          "active"
-                        }`}
+                        aria-current={
+                          pathname === child.url ? "page" : undefined
+                        }
                       >
                         {child.name}
+                        {child.url.startsWith("https:") && (
+                          <span aria-hidden="true"> ↗</span>
+                        )}
                       </a>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ) : (
-              <li class="nav-item">
-                <a
-                  href={menu.url}
-                  class={`nav-link block ${
-                    (pathname === `${menu.url}/` || pathname === menu.url) &&
-                    "active"
-                  }`}
-                >
-                  {menu.name}
-                </a>
-              </li>
-            )}
-          </>
-        ))
-      }
-      <li class="mt-4 inline-block lg:hidden">
-        <Social source={social.main} className="social-icons" />
-      </li>
-    </ul>
-    <div class="order-1 ml-auto flex items-center md:order-2 lg:ml-0">
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          ))
+        }
+      </div>
       {
         settings.search && (
           <button
-            class="border-border text-text-dark hover:text-primary dark:border-darkmode-border mr-5 inline-block border-r pr-5 text-xl dark:text-white dark:hover:text-darkmode-primary"
-            aria-label="search"
+            class="grid size-[44px] place-items-center text-[20px] md:-mx-2"
+            aria-label="Search"
             data-search-trigger
           >
             <IoSearch />
@@ -133,9 +90,160 @@ const { pathname } = Astro.url;
         transition:animate="none"
         class="flex items-center"
       >
-        <ThemeSwitcher className="mr-5" />
+        <ThemeSwitcher />
       </div>
-      <Social source={social.main} className="social-icons hidden lg:flex" />
+      <button
+        class="menu-toggle -mr-2 grid size-[44px] place-items-center md:hidden"
+        aria-label="Open navigation"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+      >
+        <svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true">
+          <path
+            d="M2 4h24M6 12h20M10 20h16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"></path>
+        </svg>
+      </button>
     </div>
   </nav>
 </header>
+
+<dialog id="mobile-menu" aria-label="Site navigation">
+  <div class="menu-content">
+    <button
+      aria-label="Close navigation"
+      class="menu-close grid size-[44px] place-items-center text-[32px]"
+    >
+      <IoClose />
+    </button>
+    <nav class="flex flex-col items-center gap-5" aria-label="Mobile">
+      {
+        mobileLinks.map(({ name, url, children }) => (
+          <div class="flex flex-col items-center">
+            <a
+              class:list={["nav-link", { "resume-link": url === "/resume" }]}
+              href={url}
+              aria-current={pathname === url ? "page" : undefined}
+            >
+              {name}
+            </a>
+            {children?.map((child) => (
+              <a
+                class="mobile-sublink"
+                href={child.url}
+                aria-current={pathname === child.url ? "page" : undefined}
+              >
+                {child.name}
+                {child.url.startsWith("https:") && (
+                  <span aria-hidden="true"> ↗</span>
+                )}
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </nav>
+    <Social source={social.main} className="menu-socials flex justify-center" />
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const header = document.querySelector<HTMLElement>(".header")!;
+    const menu = document.querySelector<HTMLDialogElement>("#mobile-menu")!;
+    const opener = header.querySelector<HTMLButtonElement>(".menu-toggle")!;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    const toggle = header.querySelector<HTMLButtonElement>(".submenu-toggle")!;
+    const group = toggle.closest<HTMLElement>(".nav-item")!;
+    const links = header.querySelector<HTMLElement>("#about-links")!;
+
+    function showLinks(open: boolean): void {
+      links.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+
+    toggle.onclick = () => showLinks(links.hidden);
+    group.querySelector("a")!.onpointerenter = (event) => {
+      if (event.pointerType === "mouse") showLinks(true);
+    };
+    group.onpointerleave = () => {
+      if (!group.matches(":has(:focus-visible)")) showLinks(false);
+    };
+    group.addEventListener(
+      "focusout",
+      (event) => {
+        if (!group.contains(event.relatedTarget as Node | null))
+          showLinks(false);
+      },
+      { signal },
+    );
+    document.addEventListener(
+      "click",
+      (event) => {
+        if (!group.contains(event.target as Node)) showLinks(false);
+      },
+      { signal },
+    );
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || links.hidden) return;
+        if (group.contains(document.activeElement)) toggle.focus();
+        showLinks(false);
+      },
+      { signal },
+    );
+
+    opener.onclick = () => {
+      menu.showModal();
+      opener.setAttribute("aria-expanded", "true");
+    };
+    menu.onclose = () => opener.setAttribute("aria-expanded", "false");
+    menu.onclick = (event) => {
+      const target = event.target as Element;
+      if (target === menu || target.closest("a, .menu-close")) menu.close();
+    };
+    matchMedia("(min-width: 48rem)").addEventListener(
+      "change",
+      (event) => {
+        if (event.matches) menu.close();
+        else showLinks(false);
+      },
+      { signal },
+    );
+
+    if (header.classList.contains("sticky")) {
+      let lastY = Math.max(0, window.scrollY);
+      header.classList.toggle("scrolled", lastY > 0);
+      window.addEventListener(
+        "scroll",
+        () => {
+          const y = Math.max(0, window.scrollY);
+          header.classList.toggle("scrolled", y > 0);
+          // Ignore small direction changes from touch and trackpad bounce.
+          if (y > header.offsetHeight && Math.abs(y - lastY) < 12) return;
+          const away = y > header.offsetHeight && y > lastY;
+          if (away && !group.matches(":has(:focus-visible)")) showLinks(false);
+          header.classList.toggle("away", away);
+          lastY = y;
+        },
+        { passive: true, signal },
+      );
+    }
+
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        controller.abort();
+        menu.close();
+      },
+      { once: true },
+    );
+  });
+</script>

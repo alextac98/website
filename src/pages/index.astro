@@ -1,8 +1,11 @@
 ---
 import ImageMod from "@/components/ImageMod.astro";
-import CategoryMosaic from "@/components/CategoryMosaic.astro";
+import OrbitPortrait from "@/components/OrbitPortrait.astro";
+import SelectedWork from "@/components/SelectedWork.astro";
+import Social from "@/components/Social.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
 import BlogCard from "@/components/BlogCard.astro";
+import social from "@/config/social.json";
 import Base from "@/layouts/Base.astro";
 import { getListPage, getSinglePage } from "@/lib/contentParser.astro";
 import { markdownify } from "@/lib/utils/textConverter";
@@ -38,163 +41,324 @@ const recentPosts = sortByDate(allBlogPosts).slice(
   homepage.data.recent_posts?.count || 3,
 );
 
-const { mosaic, aboutme, featured_projects, recent_posts } = homepage.data;
+const { banner, selected_work, aboutme, featured_projects, recent_posts } =
+  homepage.data;
+const profileLinks = social.main.filter(
+  ({ name }) => name === "github" || name === "linkedin",
+);
 ---
 
 <Base>
-  <!-- Category Mosaic -->
-  <section class="pt-8">
-    <div class="container">
-      <CategoryMosaic
-        categories={mosaic.categories}
-        columns={mosaic.columns}
-        rows={mosaic.rows}
-        rowHeight={mosaic.rowHeight}
-        animationDuration={mosaic.animationDuration}
-      />
-    </div>
-  </section>
-  <!-- /Category Mosaic -->
-
-  <!-- About Me -->
-  <section class="section-sm bg-gradient">
-    <div class="container">
-      <div class="row items-stretch justify-between">
-        <!-- Left Column: Image (spans full height) -->
-        <div class="mb-8 md:mb-0 md:col-4">
-          {
-            aboutme.image && (
-              <ImageMod
-                src={aboutme.image}
-                height={600}
-                width={400}
-                alt="Alex Tacescu"
-                format="webp"
-                class="rounded-lg w-full h-full object-cover"
-              />
-            )
-          }
+  <div class="home">
+    <div class="intro site-width">
+      <section class="bio">
+        <div class="copy">
+          <h1>{banner.title}</h1>
+          <p set:html={markdownify(banner.content)} />
+          <p set:html={markdownify(banner.background)} />
+          <div
+            class="hero-profiles mt-5 items-center gap-5 font-semibold text-text-dark dark:text-darkmode-text-dark"
+          >
+            <Social
+              source={profileLinks}
+              className="-ml-2 flex gap-1 [&_a]:grid [&_a]:size-11 [&_a]:place-items-center [&_a]:rounded-full [&_a]:text-[28px] [&_a]:transition-colors [&_a:hover]:text-primary dark:[&_a:hover]:text-darkmode-primary"
+            />
+            <a class="sm:hidden" href="/resume">Resume</a>
+          </div>
         </div>
+        <OrbitPortrait />
+      </section>
+      <SelectedWork items={selected_work} />
+    </div>
 
-        <!-- Right Column: Stacked content -->
-        <div class="md:col-8">
-          <!-- Top: Title + Short Text -->
-          <div class="mb-6">
-            <h2 set:html={markdownify(aboutme.title)} class="mb-4" />
-            <p set:html={markdownify(aboutme.short)} />
+    <!-- About Me -->
+    <section class="section-sm">
+      <div class="site-width">
+        <div class="row items-stretch justify-between">
+          <!-- Left Column: Image (spans full height) -->
+          <div class="mb-8 md:mb-0 md:col-4">
+            {
+              aboutme.image && (
+                <ImageMod
+                  src={aboutme.image}
+                  height={600}
+                  width={400}
+                  alt="Alex Tacescu"
+                  format="webp"
+                  class="rounded-lg w-full h-full object-cover"
+                />
+              )
+            }
           </div>
 
-          <!-- Bottom: Long Text + Video side by side -->
-          <div class="row items-start">
-            <!-- Long Text -->
-            <div class="mb-6 md:mb-0 md:col-6">
-              <p set:html={markdownify(aboutme.long)} />
+          <!-- Right Column: Stacked content -->
+          <div class="md:col-8 [&_p_a]:underline [&_p_a]:underline-offset-4">
+            <!-- Top: Title + Short Text -->
+            <div class="mb-6">
+              <h2 set:html={markdownify(aboutme.title)} class="mb-4" />
+              <p set:html={markdownify(aboutme.short)} />
+            </div>
+
+            <!-- Bottom: Long Text + Video side by side -->
+            <div class="row items-start">
+              <!-- Long Text -->
+              <div class="mb-6 md:mb-0 md:col-6">
+                <p set:html={markdownify(aboutme.long)} />
+                {
+                  aboutme.button.enable && (
+                    <div class="flex justify-center mt-4">
+                      <a
+                        class="btn btn-primary"
+                        href={aboutme.button.link}
+                        target={
+                          aboutme.button.link.startsWith("http")
+                            ? "_blank"
+                            : "_self"
+                        }
+                        rel="noopener"
+                      >
+                        {aboutme.button.label}
+                      </a>
+                    </div>
+                  )
+                }
+              </div>
+
+              <!-- Video -->
               {
-                aboutme.button.enable && (
-                  <div class="flex justify-center mt-4">
-                    <a
-                      class="btn btn-primary"
-                      href={aboutme.button.link}
-                      target={
-                        aboutme.button.link.startsWith("http")
-                          ? "_blank"
-                          : "_self"
-                      }
-                      rel="noopener"
+                aboutme.video?.enable && (
+                  <div class="md:col-6">
+                    <h4 class="mb-2">
+                      <a href={aboutme.video.fallback_url}>
+                        {aboutme.video.title}
+                      </a>
+                    </h4>
+                    <div
+                      class="relative w-full"
+                      style="padding-bottom: 56.25%;"
                     >
-                      {aboutme.button.label}
-                    </a>
+                      <iframe
+                        loading="lazy"
+                        title={aboutme.video.title}
+                        src="https://player.vimeo.com/video/240866723?h=a7d9446a87"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+                        allowfullscreen
+                        class="absolute inset-0 w-full h-full rounded-lg shadow-lg"
+                      />
+                    </div>
                   </div>
                 )
               }
             </div>
-
-            <!-- Video -->
-            {
-              aboutme.video?.enable && (
-                <div class="md:col-6">
-                  <h4 class="mb-2">
-                    <a href={aboutme.video.fallback_url}>
-                      {aboutme.video.title}
-                    </a>
-                  </h4>
-                  <div class="relative w-full" style="padding-bottom: 56.25%;">
-                    <iframe
-                      title="vimeo-player"
-                      src="https://player.vimeo.com/video/240866723?h=a7d9446a87"
-                      referrerpolicy="strict-origin-when-cross-origin"
-                      allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                      allowfullscreen
-                      class="absolute inset-0 w-full h-full rounded-lg shadow-lg"
-                    />
-                  </div>
-                </div>
-              )
-            }
           </div>
         </div>
       </div>
-    </div>
-  </section>
-  <!-- /About Me -->
+    </section>
+    <!-- /About Me -->
 
-  <!-- Featured Projects -->
-  {
-    featured_projects?.enable && (
-      <section class="section-sm bg-gradient">
-        <div class="container">
-          <div class="mb-12 text-center">
-            <h2 class="mb-4">{featured_projects.title}</h2>
-            <p class="text-lg">{featured_projects.description}</p>
-          </div>
-          <div class="row">
-            {displayProjects.map((project) => (
-              <div class="mb-8 md:col-6 lg:col-4">
-                <ProjectCard data={project} basePath="projects" />
-              </div>
-            ))}
-          </div>
-          {featured_projects.button?.enable && (
-            <div class="mt-8 text-center">
-              <a class="btn btn-primary" href={featured_projects.button.link}>
-                {featured_projects.button.label}
-              </a>
+    <!-- Featured Projects -->
+    {
+      featured_projects?.enable && (
+        <section class="section-sm">
+          <div class="site-width">
+            <div class="mb-12 text-center">
+              <h2 class="mb-4">{featured_projects.title}</h2>
+              <p class="text-lg">{featured_projects.description}</p>
             </div>
-          )}
-        </div>
-      </section>
-    )
-  }
-  <!-- /Featured Projects -->
-
-  <!-- Recent Blog Posts -->
-  {
-    recent_posts?.enable && (
-      <section class="section-sm">
-        <div class="container">
-          <div class="mb-12 text-center">
-            <h2 class="mb-4">{recent_posts.title}</h2>
-            <p class="text-lg">{recent_posts.description}</p>
-          </div>
-          <div class="row">
-            {recentPosts.map((post) => (
-              <div class="mb-8 md:col-6 lg:col-4">
-                <BlogCard data={post} />
-              </div>
-            ))}
-          </div>
-          {recent_posts.button?.enable && (
-            <div class="mt-8 text-center">
-              <a class="btn btn-primary" href={recent_posts.button.link}>
-                {recent_posts.button.label}
-              </a>
+            <div class="row">
+              {displayProjects.map((project) => (
+                <div class="mb-8 md:col-6 lg:col-4">
+                  <ProjectCard data={project} basePath="projects" />
+                </div>
+              ))}
             </div>
-          )}
-        </div>
-      </section>
-    )
-  }
-  <!-- /Recent Blog Posts -->
+            {featured_projects.button?.enable && (
+              <div class="mt-8 text-center">
+                <a class="btn btn-primary" href={featured_projects.button.link}>
+                  {featured_projects.button.label}
+                </a>
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+    <!-- /Featured Projects -->
 
-  <CallToAction call_to_action={call_to_action} />
+    <!-- Recent Blog Posts -->
+    {
+      recent_posts?.enable && (
+        <section class="section-sm">
+          <div class="site-width">
+            <div class="mb-12 text-center">
+              <h2 class="mb-4">{recent_posts.title}</h2>
+              <p class="text-lg">{recent_posts.description}</p>
+            </div>
+            <div class="row">
+              {recentPosts.map((post) => (
+                <div class="mb-8 md:col-6 lg:col-4">
+                  <BlogCard data={post} />
+                </div>
+              ))}
+            </div>
+            {recent_posts.button?.enable && (
+              <div class="mt-8 text-center">
+                <a class="btn btn-primary" href={recent_posts.button.link}>
+                  {recent_posts.button.label}
+                </a>
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+    <!-- /Recent Blog Posts -->
+
+    <CallToAction call_to_action={call_to_action} />
+  </div>
 </Base>
+
+<style>
+  .home {
+    position: relative;
+    isolation: isolate;
+    --spacing-section: clamp(4rem, 8vw, 7rem);
+    padding-bottom: var(--spacing-section);
+    background:
+      radial-gradient(ellipse 65% 32rem at 10% 32%, #ffd49a24, transparent),
+      radial-gradient(ellipse 70% 45rem at 96% 67%, #abd4ff2b, transparent);
+  }
+  .home > .section-sm {
+    padding-block: var(--spacing-section) 0;
+  }
+  :global(.dark) .home {
+    background:
+      radial-gradient(ellipse 65% 38rem at 8% 30%, #1b365a77, transparent),
+      radial-gradient(ellipse 75% 50rem at 98% 68%, #23365980, transparent);
+  }
+  /* One sky across every section, brightest beside the portrait and in the margins. */
+  :global(.dark) .home::before {
+    --edge: calc(var(--site-width) / 2);
+    --portrait-center: calc(50% + var(--edge) * 0.61) min(23vw, 290px);
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      url("../assets/stars.svg") center top,
+      radial-gradient(
+        ellipse 32rem 26rem at var(--portrait-center),
+        #2347758a,
+        transparent
+      );
+    mask-image:
+      linear-gradient(transparent, black 4rem, black 85%, transparent),
+      radial-gradient(
+        ellipse min(32vw, 410px) min(42vw, 540px) at var(--portrait-center),
+        black 30%,
+        transparent
+      ),
+      linear-gradient(
+        to right,
+        #000a,
+        #0001 calc(50% - var(--edge)),
+        #0001 calc(50% + var(--edge)),
+        #000a
+      ),
+      linear-gradient(
+        transparent min(36vw, 410px),
+        #0005 min(48vw, 540px),
+        #0002 min(86vw, 980px),
+        transparent 85%
+      );
+    mask-composite: intersect, add, add;
+  }
+  .home :global(article.group) {
+    background: transparent;
+  }
+  .home :global(.section-sm h2) {
+    font-size: clamp(28px, 4.8vw, 50px);
+    letter-spacing: -0.04em;
+  }
+  .home > .intro {
+    container-type: inline-size;
+  }
+  .bio {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 58fr 42fr;
+    align-items: center;
+    padding: min(5.6cqw, 56px) 0 min(8cqw, 80px);
+  }
+  :global(.dark) .bio::after {
+    content: "";
+    position: absolute;
+    top: 14%;
+    right: 1%;
+    width: clamp(46px, 9cqw, 90px);
+    height: 1px;
+    background: linear-gradient(90deg, #d6edff, #96c6ff66 28%, transparent);
+    transform: rotate(-32deg);
+    pointer-events: none;
+  }
+  h1 {
+    font-size: min(9.1cqw, 104px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+  }
+  .copy {
+    font-size: clamp(16px, 2.6cqw, 22px);
+    line-height: 1.55;
+  }
+  .copy p {
+    max-width: 46ch;
+    margin-top: 1em;
+    text-wrap: pretty;
+  }
+  .copy p :global(a) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  :global(.dark) .copy p :global(a) {
+    color: var(--color-darkmode-primary);
+  }
+  .copy p :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+  @media (max-width: 622px) {
+    :global(.dark) .home::before {
+      background-size:
+        380px auto,
+        auto;
+      mask-image:
+        linear-gradient(transparent, black 2rem, black 85%, transparent),
+        radial-gradient(ellipse 35vw 44vw at 81% 12vw, black, transparent),
+        linear-gradient(to right, #0007, transparent 12% 88%, #0007),
+        linear-gradient(#0001, #0002 18rem, #0005 28rem, #0002 52rem);
+    }
+  }
+  @container (max-width: 560px) {
+    :global(.dark) .bio::after {
+      top: 4cqw;
+      right: 29%;
+      width: 8cqw;
+    }
+    .bio {
+      display: block;
+      padding: 7cqw 0 10cqw;
+    }
+    h1 {
+      font-size: 11cqw;
+      padding: 2cqw 0 8cqw;
+    }
+    .copy {
+      font-size: clamp(16px, 4.3cqw, 19px);
+    }
+  }
+</style>

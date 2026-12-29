@@ -1,0 +1,306 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ImageMod from "@/components/ImageMod.astro";
+
+interface Props {
+  items: CollectionEntry<"homepage">["data"]["selected_work"];
+}
+
+const { items } = Astro.props;
+---
+
+<section>
+  <div class="heading">
+    <h2>Selected work</h2>
+    <a
+      href="/projects"
+      class="font-semibold text-primary hover:underline dark:text-darkmode-primary"
+      >All projects →</a
+    >
+  </div>
+  <div class="gallery">
+    {
+      items.map((item, index) => (
+        <article class:list={["panel", { wordmark: item.wordmark }]}>
+          <ImageMod
+            src={item.image}
+            alt=""
+            width={item.wordmark ? 1200 : 960}
+            height={item.wordmark ? 630 : 720}
+            format="webp"
+          />
+          <button
+            type="button"
+            aria-expanded={index === 1 ? "true" : "false"}
+            aria-controls={`work-${index}`}
+          >
+            {item.title}
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 20 20"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <>
+                <path d="M3 10h14" />
+                <path class="vertical" d="M10 3v14" />
+              </>
+            </svg>
+          </button>
+          <div id={`work-${index}`} class="more" hidden={index !== 1}>
+            <p>{item.description}</p>
+            <a href={item.link}>
+              {item.action}{" "}
+              <span aria-hidden="true">
+                {item.link.startsWith("https:") ? "↗" : "→"}
+              </span>
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+<style>
+  .heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 3cqw;
+    font-size: clamp(14px, 2.2cqw, 18px);
+  }
+  h2 {
+    font-size: clamp(26px, 5.4cqw, 50px);
+    letter-spacing: -0.04em;
+  }
+  .gallery {
+    display: flex;
+    gap: 2cqw;
+    height: clamp(285px, 43cqw, 420px);
+  }
+  .panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    flex: 1 1 0;
+    min-width: 0;
+    border-radius: 16px;
+    background: #101117;
+    box-shadow: 0 0 0 1px #98b5d02e;
+    color: white;
+  }
+  .panel:has([aria-expanded="true"]) {
+    flex-grow: 2.1;
+  }
+  .panel :global(img) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 37%, #04091038 57%, #030815ed);
+  }
+  .panel:has([aria-expanded="true"])::before {
+    background: linear-gradient(transparent 14%, #030914a8 52%, #040a16);
+  }
+  button {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.6cqw 2.2cqw;
+    font: 800 clamp(17px, 3.35cqw, 32px)/1.25 var(--font-secondary);
+    letter-spacing: -0.025em;
+    text-shadow: 0 1px 5px #0008;
+  }
+  button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  button:focus-visible {
+    outline: none;
+  }
+  .panel:has(button:focus-visible) {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+  :global(.dark) .panel:has(button:focus-visible) {
+    outline-color: var(--color-darkmode-primary);
+  }
+  button[aria-expanded="true"] {
+    padding-bottom: 0.8cqw;
+  }
+  button[aria-expanded="true"] .vertical {
+    display: none;
+  }
+  .more {
+    font-size: clamp(14px, 2.25cqw, 20px);
+    padding: 0 2.6cqw 2.5cqw;
+    line-height: 1.42;
+    min-width: 46cqw;
+    color: #ebeff8;
+    text-wrap: pretty;
+  }
+  .more a {
+    display: inline-block;
+    position: relative;
+    margin-top: 0.65em;
+    font-weight: 600;
+    color: #b3d9ff;
+  }
+  .more a:hover {
+    text-decoration: underline;
+  }
+  .wordmark {
+    background: radial-gradient(
+      ellipse 110% 60% at 35% 30%,
+      #231d2c,
+      #0c0b11 80%
+    );
+  }
+  .wordmark :global(img) {
+    object-fit: contain;
+    max-width: none;
+    width: 176%;
+    height: 80%;
+    left: -38%;
+    top: 7%;
+    mask-image: radial-gradient(
+      ellipse 80% 20% at 50% 42%,
+      black 59%,
+      transparent 73%
+    );
+  }
+  .wordmark:has([aria-expanded="true"]) :global(img) {
+    width: 122%;
+    height: 54%;
+    left: -11%;
+    top: 1%;
+    mask-image: radial-gradient(ellipse 50% 52%, black 56%, transparent 94%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel {
+      transition: flex-grow 0.5s cubic-bezier(0.22, 0.85, 0.26, 1);
+    }
+    .panel :global(img) {
+      transition: transform 0.65s ease-out;
+    }
+    .panel:has([aria-expanded="true"]) :global(img) {
+      transform: scale(1.1) translate(var(--pan, 0%), var(--lift, 0%));
+    }
+  }
+  @container (max-width:560px) {
+    .heading {
+      padding-bottom: 4.5cqw;
+    }
+    .gallery {
+      flex-direction: column;
+      gap: 10px;
+      height: clamp(425px, 120cqw, 490px);
+    }
+    .panel:has([aria-expanded="true"]) {
+      flex-grow: 3.3;
+    }
+    button {
+      padding: 0 5cqw;
+      height: 100%;
+      font-size: 20px;
+    }
+    button[aria-expanded="true"] {
+      height: auto;
+      padding-bottom: 5px;
+    }
+    .more {
+      padding: 0 5cqw 16px;
+      min-height: 88px;
+      font-size: 15px;
+    }
+    .panel::before {
+      background: linear-gradient(90deg, #020a17b5, #03081822 60%, #0006);
+    }
+    .wordmark :global(img) {
+      width: 50%;
+      height: 175%;
+      top: -18%;
+      left: 27%;
+      mask-image: radial-gradient(
+        ellipse 48% 20% at 50% 42%,
+        black 50%,
+        transparent 71%
+      );
+    }
+    .wordmark:has([aria-expanded="true"]) :global(img) {
+      height: 63%;
+      width: 100%;
+      left: 0;
+      top: -6%;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const gallery = document.querySelector<HTMLElement>(".gallery");
+    if (!gallery) return;
+    const panels = gallery.querySelectorAll<HTMLElement>(".panel");
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function select(active: HTMLElement | null): void {
+      for (const panel of panels) {
+        panel
+          .querySelector("button")!
+          .setAttribute("aria-expanded", String(panel === active));
+        panel.querySelector<HTMLElement>(".more")!.hidden = panel !== active;
+      }
+    }
+
+    for (const panel of panels) {
+      const button = panel.querySelector("button")!;
+      let timer: number;
+      button.onclick = (): void => {
+        clearTimeout(timer);
+        select(button.getAttribute("aria-expanded") === "true" ? null : panel);
+      };
+      panel.onpointerenter = (event): void => {
+        if (
+          event.pointerType === "mouse" &&
+          gallery.clientWidth > 560 &&
+          !gallery.querySelector(".more a:focus")
+        ) {
+          timer = window.setTimeout(() => select(panel), 100);
+        }
+      };
+      panel.onpointermove = (event): void => {
+        if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty(
+          "--pan",
+          (0.5 - (event.clientX - rect.left) / rect.width) * 6 + "%",
+        );
+        panel.style.setProperty(
+          "--lift",
+          (0.5 - (event.clientY - rect.top) / rect.height) * 6 + "%",
+        );
+      };
+      panel.onpointerleave = (): void => {
+        clearTimeout(timer);
+        panel.style.removeProperty("--pan");
+        panel.style.removeProperty("--lift");
+      };
+    }
+  });
+</script>

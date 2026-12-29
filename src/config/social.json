@@ -11,14 +11,16 @@
       "link": "https://www.linkedin.com/in/alex-tacescu/"
     },
     {
-      "name": "youtube",
-      "icon": "FaYoutube",
-      "link": "https://www.youtube.com/alextacescu"
-    },
-    {
       "name": "x",
       "icon": "FaXTwitter",
       "link": "https://twitter.com/alextac98"
+    }
+  ],
+  "contactOnly": [
+    {
+      "name": "youtube",
+      "icon": "FaYoutube",
+      "link": "https://www.youtube.com/alextacescu"
     }
   ]
 }

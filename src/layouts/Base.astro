@@ -1,5 +1,4 @@
 ---
-import TwSizeIndicator from "@/components/TwSizeIndicator.astro";
 import config from "@/config/config.json";
 import theme from "@/config/theme.json";
 import { plainify } from "@/lib/utils/textConverter";
@@ -47,32 +46,62 @@ const { title, meta_title, description, image, noindex, canonical } =
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-default-theme={config.settings.default_theme}>
   <head>
-    <!-- Inline script to set theme before any rendering to prevent flash -->
+    <!-- Apply the preference before first paint and during Astro navigation. -->
     <script is:inline>
-      (function () {
-        const settings = { default_theme: "system" };
-        const matchMedia = window.matchMedia("(prefers-color-scheme: dark)");
-        const defaultTheme =
-          settings.default_theme === "system"
-            ? matchMedia.matches
-              ? "dark"
-              : "light"
-            : settings.default_theme;
-        const theme = localStorage.getItem("theme") || defaultTheme;
-        if (theme === "dark") {
-          document.documentElement.classList.add("dark");
+      (() => {
+        const system = window.matchMedia("(prefers-color-scheme: dark)");
+        let preference = null;
+        let halfTurns = 0;
+        try {
+          preference = localStorage.getItem("theme");
+        } catch {
+          // Browsers can disable storage. Keep this tab's selection in memory.
         }
-
-        // Preserve theme during View Transitions navigation
-        document.addEventListener("astro:before-swap", (event) => {
-          const isDark = document.documentElement.classList.contains("dark");
-          if (isDark) {
-            event.newDocument.documentElement.classList.add("dark");
-          } else {
-            event.newDocument.documentElement.classList.remove("dark");
+        function syncTheme(doc = document) {
+          const saved = preference;
+          const fallback = doc.documentElement.dataset.defaultTheme;
+          const explicit = saved === "dark" || saved === "light";
+          const dark = explicit
+            ? saved === "dark"
+            : fallback === "system"
+              ? system.matches
+              : fallback === "dark";
+          doc.documentElement.classList.toggle("dark", dark);
+          // Odd half-turns show the moon. Reapplying the same theme during navigation stays still.
+          if ((halfTurns % 2 === 1) !== dark) halfTurns++;
+          const toggle = doc.querySelector("[data-theme-switcher]");
+          if (toggle) {
+            toggle.checked = dark;
+            toggle
+              .closest("label")
+              .style.setProperty("--sky-angle", halfTurns * 180 + "deg");
           }
+        }
+        syncTheme();
+        system.addEventListener("change", () => syncTheme());
+        window.addEventListener("storage", (event) => {
+          if (event.key !== "theme" && event.key !== null) return;
+          preference = event.newValue;
+          syncTheme();
+        });
+        document.addEventListener("astro:before-swap", (event) =>
+          syncTheme(event.newDocument),
+        );
+        document.addEventListener("astro:page-load", () => syncTheme());
+        function setTheme(next) {
+          preference = next;
+          syncTheme();
+          try {
+            localStorage.setItem("theme", next);
+          } catch {
+            // The in-memory selection is already active.
+          }
+        }
+        document.addEventListener("change", (event) => {
+          if (!event.target.matches("[data-theme-switcher]")) return;
+          setTheme(event.target.checked ? "dark" : "light");
         });
       })();
     </script>
@@ -83,20 +112,15 @@ const { title, meta_title, description, image, noindex, canonical } =
       )
     }
     <!-- favicon -->
-    <link rel="shortcut icon" href={config.site.favicon} />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      sizes="any"
+      href={config.site.favicon}
+    />
     <!-- theme meta -->
     <meta name="theme-name" content="astroplate" />
     <meta name="msapplication-TileColor" content="#000000" />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#fff"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#000"
-    />
     <meta name="generator" content={Astro.generator} />
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 
@@ -216,8 +240,7 @@ const { title, meta_title, description, image, noindex, canonical } =
       )
     }
 
-    <TwSizeIndicator />
-    <Announcement client:load />
+    {config.announcement.enable && <Announcement client:load />}
     <Header />
     <SearchModal client:load />
     <main id="main-content">
