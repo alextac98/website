@@ -11,14 +11,24 @@ featured: true
 draft: false
 ---
 
+import Astronaut from "@/components/Astronaut.astro";
 import AsteroidViewer from "@/shortcodes/AsteroidViewer.tsx";
 
-<AsteroidViewer client:only="react" />
+<AsteroidViewer client:load>
+  <svg viewBox="0 0 80 100" aria-hidden="true">
+    <Astronaut />
+  </svg>
+</AsteroidViewer>
 
-In recognition of my performance at the 2016 Intel International Science
-and Engineering Fair, MIT Lincoln Laboratory named a newly discovered
+In recognition of my performance at the [2016 Intel International Science
+and Engineering Fair](/awards/2016-intel-isef), MIT Lincoln Laboratory named an
 asteroid in my honor. Welcome to existence, Minor Planet 33662 Tacescu!
-Read more about it here:
-https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=33662
+
+My namesake takes about 3.8 Earth years to make one lap around the Sun between
+Mars and Jupiter. Try **ISEF 2016** to see where it was when I got the award.
+
+I used [JPL’s orbital data](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=33662)
+to estimate positions and scaled up the Sun, planets, and asteroid so you can
+spot them. One astronomical unit (AU) is the average distance from Earth to the Sun.
 
 ![Minor Planet Diploma](/images/awards/2017-Minor-Planet-Award.jpg)

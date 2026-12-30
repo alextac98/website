@@ -1,426 +1,362 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  FiAward,
+  FiCalendar,
+  FiChevronDown,
+  FiChevronLeft,
+  FiChevronRight,
+  FiChevronsLeft,
+  FiChevronsRight,
+  FiMinus,
+  FiPlus,
+  FiRotateCcw,
+  FiMove,
+  FiSun,
+  FiGlobe,
+} from "react-icons/fi";
+import { FaPlay, FaPause } from "react-icons/fa";
 
-// Asteroid 33662 Tacescu orbital elements from JPL SBDB API
-const TACESCU = {
-  epoch: 2461000.5,
-  a: 2.45,
-  e: 0.106,
-  i: 7.05,
-  om: 144,
-  w: 145,
-  ma: 272,
-};
+import AsteroidMap, { type View } from "@/shortcodes/AsteroidMap";
+import { DAY, solarSystem } from "@/lib/orbits";
+import dateFormat from "@/lib/utils/dateFormat";
+import "@/styles/asteroid.css";
 
-const TIME_SPEEDS = [
-  { label: "1 Day", value: 1 },
-  { label: "1 Week", value: 7 },
-  { label: "1 Month", value: 30 },
-  { label: "1 Year", value: 365 },
-];
+const INITIAL_VIEW: View = { rotation: 0.8, elevation: 0.48, zoom: 1 };
+const ISEF = Date.parse("2016-05-20");
+const FIRST = Date.parse("1800-01-01");
+const LAST = Date.parse("2050-12-31");
+const MIN_ZOOM = 0.05;
+const MAX_ZOOM = 3;
+const SPEEDS = [1, 7, 30, 365];
 
-// Planet colors (standard astronomical colors)
-const PLANET_COLORS: Record<string, number> = {
-  Sun: 0xffff00,
-  Mercury: 0xb5b5b5,
-  Venus: 0xffd700,
-  Earth: 0x6b93d6,
-  Mars: 0xc1440e,
-  Jupiter: 0xd8ca9d,
-  Saturn: 0xead6b8,
-  Uranus: 0xd1e7e7,
-  Neptune: 0x5b5ddf,
-  Pluto: 0x9ca6b7,
-  Asteroid: 0xffffff,
-};
+function clampTime(time: number): number {
+  return Math.max(FIRST, Math.min(LAST, time));
+}
 
-// Oversized radii for visibility (in AU, not to scale)
-const PLANET_RADII: Record<string, number> = {
-  Sun: 0.15,
-  Mercury: 0.03,
-  Venus: 0.04,
-  Earth: 0.045,
-  Mars: 0.035,
-  Jupiter: 0.08,
-  Saturn: 0.07,
-  Uranus: 0.055,
-  Neptune: 0.055,
-  Pluto: 0.025,
-  Asteroid: 0.03,
-};
+function isoDate(time: number): string {
+  return new Date(time).toISOString().slice(0, 10);
+}
 
-export default function AsteroidViewer() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const simRef = useRef<any>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+interface Props {
+  children: React.ReactNode;
+}
+
+export default function AsteroidViewer({ children }: Props): React.JSX.Element {
+  const sky = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; view: View } | null>(
+    null,
+  );
+  const [view, setView] = useState(INITIAL_VIEW);
+  // The static article opens on its publication date until hydration.
+  const [time, setTime] = useState(ISEF);
   const [speed, setSpeed] = useState(7);
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [dateInput, setDateInput] = useState("");
-  const [distances, setDistances] = useState({ earth: 0, sun: 0 });
-  const [showScrollHint, setShowScrollHint] = useState(false);
-  const [simReady, setSimReady] = useState(false);
-  const animationRef = useRef<number | null>(null);
-  const scrollHintTimeoutRef = useRef<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [dateDraft, setDateDraft] = useState<string | null>(null);
+  const [visible, setVisible] = useState(false);
+  const { planets, asteroid, earthDistance, sunDistance } = solarSystem(time);
+  const atEnd = time >= LAST;
+  const date = isoDate(time);
+  const dateLabel = useMemo(() => dateFormat(date, "MMM dd, yyyy"), [date]);
 
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    let isMounted = true;
-    let distanceInterval: number | null = null;
-
-    const initSpacekit = async () => {
-      const Spacekit = await import("spacekit.js");
-
-      if (!isMounted || !containerRef.current) return;
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const sim = new (Spacekit as any).Simulation(containerRef.current, {
-        basePath: "https://typpo.github.io/spacekit/src",
-        startDate: new Date(),
-        startPaused: true, // We control time manually
-        camera: {
-          initialPosition: [0, -5, 2.5],
-        },
-        debug: {
-          showStats: false,
-        },
-      });
-
-      simRef.current = sim;
-
-      // Sun - stationary at center
-      sim.createSphere("Sun", {
-        position: [0, 0, 0],
-        radius: PLANET_RADII.Sun,
-        color: PLANET_COLORS.Sun,
-        labelText: "Sun",
-      });
-
-      // Inner planets with spheres
-      sim.createSphere("Mercury", {
-        ephem: Spacekit.EphemPresets.MERCURY,
-        radius: PLANET_RADII.Mercury,
-        color: PLANET_COLORS.Mercury,
-        labelText: "Mercury",
-      });
-      sim.createSphere("Venus", {
-        ephem: Spacekit.EphemPresets.VENUS,
-        radius: PLANET_RADII.Venus,
-        color: PLANET_COLORS.Venus,
-        labelText: "Venus",
-      });
-      const earth = sim.createSphere("Earth", {
-        ephem: Spacekit.EphemPresets.EARTH,
-        radius: PLANET_RADII.Earth,
-        color: PLANET_COLORS.Earth,
-        labelText: "Earth",
-      });
-      sim.createSphere("Mars", {
-        ephem: Spacekit.EphemPresets.MARS,
-        radius: PLANET_RADII.Mars,
-        color: PLANET_COLORS.Mars,
-        labelText: "Mars",
-      });
-
-      // Outer planets with spheres
-      sim.createSphere("Jupiter", {
-        ephem: Spacekit.EphemPresets.JUPITER,
-        radius: PLANET_RADII.Jupiter,
-        color: PLANET_COLORS.Jupiter,
-        labelText: "Jupiter",
-      });
-      sim.createSphere("Saturn", {
-        ephem: Spacekit.EphemPresets.SATURN,
-        radius: PLANET_RADII.Saturn,
-        color: PLANET_COLORS.Saturn,
-        labelText: "Saturn",
-      });
-      sim.createSphere("Uranus", {
-        ephem: Spacekit.EphemPresets.URANUS,
-        radius: PLANET_RADII.Uranus,
-        color: PLANET_COLORS.Uranus,
-        labelText: "Uranus",
-      });
-      sim.createSphere("Neptune", {
-        ephem: Spacekit.EphemPresets.NEPTUNE,
-        radius: PLANET_RADII.Neptune,
-        color: PLANET_COLORS.Neptune,
-        labelText: "Neptune",
-      });
-      sim.createSphere("Pluto", {
-        ephem: Spacekit.EphemPresets.PLUTO,
-        radius: PLANET_RADII.Pluto,
-        color: PLANET_COLORS.Pluto,
-        labelText: "Pluto",
-      });
-
-      // Asteroid 33662 Tacescu
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const asteroidEphem = new (Spacekit as any).Ephem(TACESCU, "deg");
-      const asteroid = sim.createSphere("33662 Tacescu", {
-        ephem: asteroidEphem,
-        radius: PLANET_RADII.Asteroid,
-        color: PLANET_COLORS.Asteroid,
-        labelText: "33662 Tacescu",
-      });
-
-      // Add ecliptic drop lines to show inclination
-      const orbit = asteroid.getOrbit();
-      if (orbit) {
-        const eclipticLines = orbit.getLinesToEcliptic();
-        sim.getScene().add(eclipticLines);
-      }
-
-      // Update distances periodically
-      const updateDistances = () => {
-        if (!isMounted) return;
-        try {
-          const now = sim.getDate();
-          const asteroidPos = asteroid.getPosition(now);
-          const earthPos = earth.getPosition(now);
-          const sunDist = Math.sqrt(
-            asteroidPos[0] ** 2 + asteroidPos[1] ** 2 + asteroidPos[2] ** 2,
-          );
-          const earthDist = Math.sqrt(
-            (asteroidPos[0] - earthPos[0]) ** 2 +
-              (asteroidPos[1] - earthPos[1]) ** 2 +
-              (asteroidPos[2] - earthPos[2]) ** 2,
-          );
-          setDistances({ earth: earthDist, sun: sunDist });
-          setCurrentDate(now);
-        } catch {
-          // Positions not ready yet
-        }
-      };
-
-      distanceInterval = window.setInterval(updateDistances, 1000);
-      updateDistances();
-
-      // Mark simulation as ready to trigger animation
-      if (isMounted) {
-        setSimReady(true);
-      }
-    };
-
-    initSpacekit();
-
-    return () => {
-      isMounted = false;
-      if (distanceInterval) {
-        clearInterval(distanceInterval);
-      }
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, []);
-
-  // Animation loop for time controls
-  useEffect(() => {
-    if (!isPlaying || !simReady || !simRef.current) return;
-
-    let lastTime = 0;
-
-    const animate = (currentTime: number) => {
-      const sim = simRef.current;
-      if (!sim) return;
-
-      if (lastTime === 0) {
-        lastTime = currentTime;
-        animationRef.current = requestAnimationFrame(animate);
-        return;
-      }
-
-      const deltaMs = currentTime - lastTime;
-      lastTime = currentTime;
-
-      // Days per second equals the speed value (1 day/sec for speed=1, 7 days/sec for speed=7, etc.)
-      const daysPerSecond = speed;
-      const daysToAdvance = (deltaMs / 1000) * daysPerSecond;
-
-      const currentJd = sim.getJd();
-      sim.setJd(currentJd + daysToAdvance);
-      animationRef.current = requestAnimationFrame(animate);
-    };
-
-    animationRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, [isPlaying, speed, simReady]);
-
-  // Handle scroll wheel - require Ctrl key for zooming
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      if (!e.ctrlKey) {
-        // Show hint when scrolling without Ctrl
-        setShowScrollHint(true);
-
-        // Clear existing timeout
-        if (scrollHintTimeoutRef.current) {
-          clearTimeout(scrollHintTimeoutRef.current);
-        }
-
-        // Hide hint after 2 seconds
-        scrollHintTimeoutRef.current = window.setTimeout(() => {
-          setShowScrollHint(false);
-        }, 2000);
-
-        // Stop event from reaching spacekit so it doesn't zoom
-        e.stopPropagation();
-        // Don't prevent default - allow page scroll
-        return;
-      }
-
-      // Ctrl is pressed - handle zoom manually with reversed direction
-      e.preventDefault();
-      e.stopPropagation();
-
-      const sim = simRef.current;
-      if (!sim) return;
-
-      // Get the camera and manually adjust zoom with reversed direction
-      const camera = sim.getViewer()?.camera;
-      if (camera) {
-        // Reverse the delta: positive deltaY (scroll down) = zoom in, negative = zoom out
-        const zoomFactor = e.deltaY > 0 ? 0.9 : 1.1;
-        camera.position.multiplyScalar(zoomFactor);
-      }
-    };
-
-    // Use capture phase to intercept before spacekit's Three.js controls
-    container.addEventListener("wheel", handleWheel, {
-      passive: false,
-      capture: true,
+  const zoom = (factor: number): void => {
+    setView((current) => {
+      const zoom = Math.max(
+        MIN_ZOOM,
+        Math.min(MAX_ZOOM, current.zoom * factor),
+      );
+      // Anchor a close-up to the point where we zoomed in, not the moving body.
+      const focus = zoom > 1 ? (current.focus ?? asteroid.position) : undefined;
+      return { ...current, zoom, focus };
     });
+  };
+  const wheel = useEffectEvent((event: WheelEvent) => {
+    if (
+      !event.deltaY ||
+      (event.deltaY > 0 && view.zoom <= MIN_ZOOM) ||
+      (event.deltaY < 0 && view.zoom >= MAX_ZOOM)
+    )
+      return;
+    event.preventDefault();
+    // Wheels can report lines or pages, while trackpads usually send pixels.
+    const unit =
+      event.deltaMode === WheelEvent.DOM_DELTA_LINE
+        ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+          ? sky.current!.clientHeight
+          : 1;
+    const pixels = Math.max(-160, Math.min(160, event.deltaY * unit));
+    zoom(Math.exp(-pixels * 0.0025));
+  });
 
+  useEffect(() => {
+    setTime(clampTime(Date.now()));
+    setPlaying(!window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const element = sky.current!;
+    const observer = new IntersectionObserver((entries) =>
+      setVisible(entries[entries.length - 1].isIntersecting),
+    );
+    observer.observe(element);
+    const onWheel = (event: WheelEvent): void => wheel(event);
+    element.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      container.removeEventListener("wheel", handleWheel, { capture: true });
-      if (scrollHintTimeoutRef.current) {
-        clearTimeout(scrollHintTimeoutRef.current);
-      }
+      observer.disconnect();
+      element.removeEventListener("wheel", onWheel);
     };
   }, []);
 
-  const handleStep = (direction: number) => {
-    if (!simRef.current) return;
-    const sim = simRef.current;
-    sim.setJd(sim.getJd() + direction * speed);
+  useEffect(() => {
+    if (!playing || !visible) return;
+    // Advance through fractional days at display refresh rate. Only the
+    // calendar rounds to a date; every orbit uses the interpolated time.
+    let last: number | undefined;
+    let request: number;
+    const tick = (now: number): void => {
+      if (last !== undefined) {
+        const seconds = Math.min(100, now - last) / 1000;
+        setTime((previous) => Math.min(LAST, previous + seconds * speed * DAY));
+      }
+      last = now;
+      request = requestAnimationFrame(tick);
+    };
+    request = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(request);
+  }, [playing, speed, visible]);
+
+  useEffect(() => {
+    if (atEnd) setPlaying(false);
+  }, [atEnd]);
+
+  const jump = (target: number, play = false): void => {
+    const next = clampTime(target);
+    setPlaying(play);
+    setTime(next);
+    setDateDraft(null);
+    // Reframe explicit date changes only. During playback the camera stays fixed.
+    setView((current) =>
+      current.zoom > 1
+        ? { ...current, focus: solarSystem(next).asteroid.position }
+        : current,
+    );
+  };
+  const playLabel = atEnd ? "Replay" : playing ? "Pause" : "Play";
+  const rotate = (from: View, dx: number, dy: number): void => {
+    setView((current) => ({
+      ...current,
+      rotation: from.rotation + dx * 0.008,
+      elevation: Math.min(
+        Math.PI / 2,
+        Math.max(-Math.PI / 2, from.elevation + dy * 0.006),
+      ),
+    }));
   };
 
-  const handleDateSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!simRef.current || !dateInput) return;
-    const date = new Date(dateInput);
-    if (!isNaN(date.getTime())) {
-      simRef.current.setDate(date);
-      setDateInput("");
-    }
-  };
-
-  const formatDate = (date: Date) => {
-    return date.toISOString().split("T")[0];
+  const step = (count: number, icon: React.ReactNode): React.JSX.Element => {
+    const days = Math.abs(count) * speed;
+    const label = `${count < 0 ? "Back" : "Forward"} ${days} ${days === 1 ? "day" : "days"}`;
+    return (
+      <button
+        title={label}
+        aria-label={label}
+        disabled={count < 0 ? time <= FIRST : time >= LAST}
+        onClick={() => jump(time + count * speed * DAY)}
+      >
+        {icon}
+      </button>
+    );
   };
 
   return (
-    <div
-      className="relative w-full overflow-hidden rounded-lg"
-      style={{ height: "500px" }}
+    <figure
+      className="asteroid-viewer not-prose @container overflow-hidden rounded-[20px] text-[14px] font-semibold leading-[1.3] tabular-nums"
+      aria-label="Orbit of asteroid 33662 Tacescu"
     >
       <div
-        ref={containerRef}
-        className="h-full w-full"
-        style={{ touchAction: "none" }}
-      />
-
-      {/* Time Controls */}
-      <div className="absolute right-2 top-2 flex flex-col gap-1">
-        <div className="flex gap-1">
-          <button
-            onClick={() => handleStep(-10)}
-            className="rounded bg-gray-800/80 px-2 py-1 text-white hover:bg-gray-700"
-            title="Rewind"
-          >
-            ⏪
-          </button>
-          <button
-            onClick={() => handleStep(-1)}
-            className="rounded bg-gray-800/80 px-2 py-1 text-white hover:bg-gray-700"
-            title="Step back"
-          >
-            ⏮
-          </button>
-          <button
-            onClick={() => setIsPlaying(!isPlaying)}
-            className="rounded bg-gray-800/80 px-2 py-1 text-white hover:bg-gray-700"
-            title={isPlaying ? "Pause" : "Play"}
-          >
-            {isPlaying ? "⏸" : "▶"}
-          </button>
-          <button
-            onClick={() => handleStep(1)}
-            className="rounded bg-gray-800/80 px-2 py-1 text-white hover:bg-gray-700"
-            title="Step forward"
-          >
-            ⏭
-          </button>
-          <button
-            onClick={() => handleStep(10)}
-            className="rounded bg-gray-800/80 px-2 py-1 text-white hover:bg-gray-700"
-            title="Fast forward"
-          >
-            ⏩
-          </button>
-        </div>
-        <select
-          value={speed}
-          onChange={(e) => setSpeed(Number(e.target.value))}
-          className="rounded bg-gray-800/80 px-2 py-1 text-sm text-white"
+        ref={sky}
+        className="orbit-sky relative isolate overflow-hidden select-none"
+      >
+        <div
+          className="orbit-scene absolute inset-0 cursor-grab active:cursor-grabbing"
+          tabIndex={0}
+          role="group"
+          aria-label="Solar system map. Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom. Press Home to reset."
+          onPointerDown={(event) => {
+            if (event.button !== 0 || !event.isPrimary) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            drag.current = {
+              id: event.pointerId,
+              x: event.clientX,
+              y: event.clientY,
+              view,
+            };
+          }}
+          onPointerMove={(event) => {
+            const start = drag.current;
+            if (start?.id === event.pointerId)
+              rotate(
+                start.view,
+                event.clientX - start.x,
+                event.clientY - start.y,
+              );
+          }}
+          onLostPointerCapture={() => {
+            drag.current = null;
+          }}
+          onKeyDown={(event) => {
+            switch (event.key) {
+              case "ArrowUp":
+                rotate(view, 0, 20);
+                break;
+              case "ArrowDown":
+                rotate(view, 0, -20);
+                break;
+              case "ArrowLeft":
+                rotate(view, -20, 0);
+                break;
+              case "ArrowRight":
+                rotate(view, 20, 0);
+                break;
+              case "+":
+              case "=":
+                zoom(1.4);
+                break;
+              case "-":
+                zoom(1 / 1.4);
+                break;
+              case "Home":
+                setView(INITIAL_VIEW);
+                break;
+              default:
+                return;
+            }
+            event.preventDefault();
+          }}
         >
-          {TIME_SPEEDS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-        <form onSubmit={handleDateSubmit} className="flex gap-1">
-          <input
-            type="text"
-            value={dateInput}
-            onChange={(e) => setDateInput(e.target.value)}
-            placeholder="YYYY-MM-DD"
-            className="w-24 rounded bg-gray-800/80 px-2 py-1 text-xs text-white placeholder-gray-400"
-          />
-          <button
-            type="submit"
-            className="rounded bg-gray-800/80 px-2 py-1 text-xs text-white hover:bg-gray-700"
-          >
-            Go
-          </button>
-        </form>
-      </div>
-
-      {/* Info Overlay */}
-      <div className="absolute bottom-2 left-2 rounded bg-black/60 p-2 text-sm text-white">
-        <div className="font-bold">33662 Tacescu</div>
-        <div>Earth Distance: {distances.earth.toFixed(3)} AU</div>
-        <div>Sun Distance: {distances.sun.toFixed(3)} AU</div>
-        <div>{formatDate(currentDate)} UTC</div>
-      </div>
-
-      {/* Scroll Hint */}
-      {showScrollHint && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div className="rounded bg-black/80 px-4 py-2 text-sm text-white">
-            Press Ctrl + scroll to zoom
-          </div>
+          <AsteroidMap view={view} planets={planets} asteroid={asteroid}>
+            {children}
+          </AsteroidMap>
         </div>
-      )}
-    </div>
+        <dl className="orbit-distances">
+          <div>
+            <dt>
+              <FiGlobe color="#89c4ff" />
+              From Earth
+            </dt>
+            <dd>
+              {earthDistance.toFixed(3)} <span>AU</span>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <FiSun color="#ffb456" />
+              From Sun
+            </dt>
+            <dd>
+              {sunDistance.toFixed(3)} <span>AU</span>
+            </dd>
+          </div>
+        </dl>
+        <div className="orbit-hint">
+          <FiMove /> Drag to rotate<span> · Scroll to zoom</span>
+        </div>
+        <div className="orbit-zoom">
+          <button
+            aria-label="Zoom out"
+            title="Zoom out"
+            disabled={view.zoom <= MIN_ZOOM}
+            onClick={() => zoom(1 / 1.4)}
+          >
+            <FiMinus />
+          </button>
+          <button
+            aria-label="Zoom in"
+            title="Zoom in"
+            disabled={view.zoom >= MAX_ZOOM}
+            onClick={() => zoom(1.4)}
+          >
+            <FiPlus />
+          </button>
+          <button
+            aria-label="Reset view"
+            title="Reset view"
+            onClick={() => setView(INITIAL_VIEW)}
+          >
+            <FiRotateCcw />
+          </button>
+        </div>
+      </div>
+
+      <div className="orbit-toolbar">
+        <div className="orbit-dates">
+          <label className="orbit-date">
+            <FiCalendar />
+            <span>{dateLabel}</span>
+            <input
+              type="date"
+              aria-label="Simulation date (UTC)"
+              value={dateDraft ?? date}
+              min={isoDate(FIRST)}
+              max={isoDate(LAST)}
+              onFocus={() => setPlaying(false)}
+              onClick={(event) => event.currentTarget.showPicker?.()}
+              onBlur={() => setDateDraft(null)}
+              onChange={({ currentTarget: input }) => {
+                // A partially typed year can be outside the model's range.
+                if (input.validity.valid && input.value)
+                  jump(input.valueAsNumber);
+                else setDateDraft(input.value);
+              }}
+            />
+          </label>
+          <button onClick={() => jump(Date.now())}>Today</button>
+          <button title="Jump to May 20, 2016" onClick={() => jump(ISEF)}>
+            <FiAward />
+            ISEF 2016
+          </button>
+        </div>
+        <div className="orbit-playback">
+          {step(-10, <FiChevronsLeft />)}
+          {step(-1, <FiChevronLeft />)}
+          <button
+            className="orbit-play size-[44px] enabled:hover:brightness-115"
+            aria-label={playLabel}
+            title={playLabel}
+            onClick={() => {
+              if (atEnd) jump(Date.now() < LAST ? Date.now() : ISEF, true);
+              else setPlaying(!playing);
+            }}
+          >
+            {atEnd ? (
+              <FiRotateCcw />
+            ) : playing ? (
+              <FaPause />
+            ) : (
+              <FaPlay className="ml-[3px]" />
+            )}
+          </button>
+          {step(1, <FiChevronRight />)}
+          {step(10, <FiChevronsRight />)}
+        </div>
+        <label className="orbit-speed">
+          <select
+            aria-label="Simulation days per second"
+            value={speed}
+            onChange={(event) => setSpeed(Number(event.target.value))}
+          >
+            {SPEEDS.map((days) => (
+              <option key={days} value={days}>
+                {days} {days === 1 ? "day" : "days"} / s
+              </option>
+            ))}
+          </select>
+          <FiChevronDown />
+        </label>
+      </div>
+    </figure>
   );
 }

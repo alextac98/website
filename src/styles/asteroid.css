@@ -1,0 +1,433 @@
+.asteroid-viewer {
+  --accent: var(--color-primary);
+  --edge: var(--color-border);
+  --surface: var(--color-body);
+  --ink: var(--color-text-dark);
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 12px 32px #07152d0e;
+}
+.dark .asteroid-viewer {
+  --accent: var(--color-darkmode-primary);
+  --edge: var(--color-darkmode-border);
+  --surface: #111d2f;
+  --ink: var(--color-darkmode-text-dark);
+}
+.asteroid-viewer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 36px;
+  min-width: 36px;
+  border-radius: 100px;
+  white-space: nowrap;
+}
+.asteroid-viewer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.asteroid-viewer button:focus-visible,
+.asteroid-viewer label:focus-within,
+.orbit-scene:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.orbit-sky {
+  height: clamp(420px, 51cqw, 520px);
+  color: #edf5ff;
+  background:
+    url("../assets/stars.svg") center 37% / 465px auto,
+    radial-gradient(ellipse 68% 70% at 50% 52%, #183b62a6, transparent),
+    linear-gradient(145deg, #0c1f38, #061125 62%, #0b1d37);
+}
+.orbit-scene {
+  touch-action: pinch-zoom;
+}
+/* Leave a vertical scroll gesture available when the map fills a short screen. */
+@media (pointer: coarse) and (max-height: 540px) {
+  .orbit-scene {
+    touch-action: pan-y pinch-zoom;
+  }
+}
+.orbit-planet {
+  position: absolute;
+  top: -48px;
+  left: -48px;
+  width: 96px;
+  height: 96px;
+  pointer-events: none;
+  will-change: transform;
+  font-size: 13px;
+}
+.orbit-planet text {
+  fill: #dbeaff;
+  stroke: #10243e;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  paint-order: stroke;
+  text-rendering: geometricPrecision;
+  transition: opacity 120ms ease-out;
+}
+.tacescu-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.tacescu-marker .rider {
+  position: absolute;
+  width: 44px;
+  bottom: 7px;
+  left: -22px;
+  transform: rotate(10deg);
+}
+.tacescu-marker .rock {
+  position: absolute;
+  width: 38px;
+  left: -19px;
+  top: -13px;
+  filter: drop-shadow(0 0 10px #ff9d4280);
+}
+.tacescu-marker span {
+  position: absolute;
+  top: -40px;
+  left: 33px;
+  white-space: nowrap;
+  color: #ffc07f;
+  background: #0b1d37eb;
+  border-radius: 5px;
+  padding-inline: 4px;
+  font: 800 17px/1.3 var(--font-secondary);
+  text-shadow:
+    0 1px 4px #071328,
+    0 1px 8px #071328;
+}
+.tacescu-marker span::before {
+  content: "";
+  position: absolute;
+  bottom: -13px;
+  left: -13px;
+  width: calc(100% + 13px);
+  height: 10px;
+  border-top: 1px solid #ffa858;
+  border-left: 1px solid #ffa858;
+  transform: skew(-45deg);
+}
+.tacescu-marker[data-left="true"] span {
+  left: auto;
+  right: 33px;
+}
+.tacescu-marker[data-left="true"] span::before {
+  right: -13px;
+  left: auto;
+  transform: scaleX(-1) skew(-45deg);
+}
+.tacescu-marker[data-below="true"] span {
+  top: 58px;
+  left: 0;
+  translate: -50% 0;
+}
+.tacescu-marker[data-below="true"] span::before {
+  bottom: 100%;
+  left: 50%;
+  width: 0;
+  height: 49px;
+  transform: none;
+}
+.tacescu-marker[data-small="true"] :is(.rider, .rock) {
+  display: none;
+}
+.tacescu-marker[data-small="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid #ffe9c7;
+  background: #ff8c39;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #ff8939;
+}
+.orbit-distances,
+.orbit-zoom,
+.orbit-hint {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+.orbit-distances,
+.orbit-hint {
+  left: 24px;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #071328;
+}
+.orbit-distances {
+  top: 22px;
+  gap: 26px;
+}
+.orbit-distances dt,
+.orbit-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c3d4ec;
+  font-size: 13px;
+}
+.orbit-distances svg,
+.orbit-hint svg {
+  width: 16px;
+  height: 16px;
+}
+.orbit-distances dd {
+  min-width: 4.25em;
+  font: 800 23px/1.4 var(--font-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.orbit-distances span {
+  font: 600 13px var(--font-primary);
+  color: #c3d4ec;
+}
+.orbit-zoom {
+  right: 18px;
+  border-radius: 100px;
+  background: #112743c9;
+  border: 1px solid #aacfff40;
+  padding: 3px;
+}
+.orbit-zoom,
+.orbit-hint {
+  bottom: 18px;
+}
+.orbit-hint {
+  height: 42px;
+}
+.orbit-zoom svg,
+.orbit-toolbar svg {
+  width: 18px;
+  height: 18px;
+}
+.orbit-sky button:enabled:hover {
+  background: #99caff30;
+}
+.orbit-toolbar,
+.orbit-dates,
+.orbit-playback,
+.orbit-toolbar label {
+  display: flex;
+  align-items: center;
+}
+.orbit-toolbar {
+  padding: 14px 22px;
+  justify-content: space-between;
+  gap: 12px;
+}
+.orbit-dates {
+  gap: 6px;
+}
+.orbit-toolbar label {
+  position: relative;
+  border-radius: 9px;
+}
+.orbit-date {
+  height: 38px;
+  gap: 9px;
+  padding-inline: 5px;
+  margin-right: 6px;
+  white-space: nowrap;
+  font-size: 16px;
+}
+.orbit-date span {
+  /* Reserve the same space for every month while the timeline is running. */
+  flex: 0 0 7em;
+  width: 7em;
+}
+.orbit-date input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.orbit-date input:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+  background: var(--surface);
+  padding-inline: 3px;
+  border-radius: inherit;
+  font-size: 13px;
+}
+.orbit-dates button {
+  color: var(--accent);
+  padding-inline: 10px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+.orbit-date svg,
+.orbit-playback {
+  color: var(--accent);
+}
+.orbit-playback {
+  gap: 3px;
+}
+.orbit-playback svg {
+  width: 21px;
+  height: 21px;
+}
+.orbit-playback .orbit-play {
+  background: var(--accent);
+  color: var(--surface);
+}
+.orbit-play svg {
+  width: 15px;
+  height: 15px;
+}
+.orbit-toolbar button:enabled:hover:not(.orbit-play),
+.orbit-toolbar label:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.orbit-speed select {
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--edge);
+  border-radius: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  padding: 8px 32px 8px 12px;
+}
+.orbit-speed svg {
+  position: absolute;
+  right: 9px;
+  pointer-events: none;
+  width: 15px;
+}
+@media (hover: none) {
+  .orbit-hint span {
+    display: none;
+  }
+}
+@container (max-width: 790px) {
+  .orbit-toolbar {
+    flex-wrap: wrap;
+    padding: 12px 16px;
+  }
+  .orbit-dates {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .orbit-dates label {
+    margin-right: auto;
+  }
+}
+@container (max-width: 599px) {
+  .orbit-hint span {
+    display: none;
+  }
+  .orbit-sky {
+    height: clamp(360px, 93cqw, 430px);
+  }
+  .orbit-distances,
+  .orbit-hint {
+    left: 14px;
+    gap: 12px;
+  }
+  .orbit-distances {
+    top: 15px;
+  }
+  .orbit-distances dd {
+    font-size: 18px;
+  }
+  .orbit-distances dt,
+  .orbit-distances span,
+  .orbit-planet,
+  .orbit-hint {
+    font-size: 12px;
+  }
+  .orbit-distances dt {
+    gap: 4px;
+  }
+  .orbit-distances svg {
+    width: 13px;
+  }
+  .orbit-zoom {
+    right: 10px;
+  }
+  .orbit-zoom,
+  .orbit-hint {
+    bottom: 10px;
+  }
+  .tacescu-marker .rider,
+  .tacescu-marker .rock {
+    scale: 0.75;
+  }
+  .tacescu-marker .rider {
+    bottom: 0;
+  }
+  .tacescu-marker span {
+    top: -37px;
+    font-size: 14px;
+  }
+}
+@container (max-width: 420px) {
+  .orbit-toolbar {
+    padding: 10px;
+    gap: 8px 0;
+  }
+  .orbit-date,
+  .orbit-dates button,
+  .orbit-speed select {
+    font-size: 13px;
+  }
+  .orbit-dates button,
+  .orbit-date {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .orbit-date svg,
+  .orbit-dates button svg {
+    width: 15px;
+  }
+  .orbit-playback {
+    gap: 0;
+  }
+  .orbit-speed select {
+    padding-inline: 7px 24px;
+  }
+}
+@container (max-width: 350px) {
+  .orbit-dates button {
+    padding-inline: 5px;
+  }
+  .orbit-distances {
+    gap: 6px;
+    left: 9px;
+  }
+  .orbit-distances dd {
+    font-size: 16px;
+  }
+  .orbit-distances span {
+    font-size: 10px;
+  }
+  .orbit-distances dt {
+    font-size: 11px;
+  }
+  .orbit-toolbar {
+    padding-inline: 6px;
+  }
+  .orbit-speed select {
+    font-size: 12px;
+    padding-inline: 5px 19px;
+  }
+  .orbit-speed svg {
+    right: 4px;
+  }
+  .orbit-distances svg,
+  .orbit-dates button svg {
+    display: none;
+  }
+  .orbit-playback button {
+    min-width: 30px;
+  }
+}
