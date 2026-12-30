@@ -6,7 +6,9 @@ My personal website, project showcase, and blog! Built with Astro, TailwindCSS, 
 
 ## About
 
-This website showcases my work as a Lead Flight Software Engineer at Inversion Space, with 14+ years of experience in robotics and 5+ years in the space industry. The site includes:
+I'm the Founder & CEO of [Lotru](https://lotru.com), where we're building [Merlin](https://lotru.com/merlin), a private AI assistant for the home. Previously, I was Director of Software at [Inversion](https://www.inversionspace.com/) and worked on Falcon flight software at SpaceX.
+
+Here's what you'll find on the site.
 
 - **Projects** - Showcasing robotics and software projects including Project Maverick, SmallKat, and more
 - **Awards** - Recognition including appearances on The Tonight Show, Intel ISEF awards, and NASA competitions

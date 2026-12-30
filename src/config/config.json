@@ -1,14 +1,14 @@
 {
   "site": {
-    "title": "AlexTac's Blog and Personal Website",
+    "title": "Alex Tacescu | Software, robotics and spaceflight",
     "base_url": "https://alextac.com",
     "base_path": "/",
-    "favicon": "/images/favicon.png",
-    "logo": "/images/logo.png",
-    "logo_darkmode": "/images/logo-darkmode.png",
-    "logo_width": "150",
-    "logo_height": "30",
-    "logo_text": "Alex Tacescu"
+    "favicon": "/images/astronaut.svg",
+    "logo": "/images/astronaut.svg",
+    "logo_darkmode": "/images/astronaut.svg",
+    "logo_width": "44",
+    "logo_height": "44",
+    "logo_text": "AlexTac"
   },
 
   "settings": {
@@ -48,7 +48,7 @@
 
   "metadata": {
     "meta_author": "Alex Tacescu",
-    "meta_image": "/images/og-image.png",
-    "meta_description": "Personal website of Alex Tacescu - Lead Flight Software Engineer at Inversion Space. Robotics, Software, and Space."
+    "meta_image": "/images/awards/tonight-show.jpg",
+    "meta_description": "Alex Tacescu, Founder & CEO of Lotru and former Director of Software at Inversion. Explore my work on Merlin, spacecraft, robotics, and 3D printing."
   }
 }

@@ -52,9 +52,12 @@ export async function getStaticPaths() {
   image={postIndex.data.image}
   description={postIndex.data.description}
 >
-  <PageHeader title={postIndex.data.title} />
+  <PageHeader
+    title={postIndex.data.title}
+    parent={{ href: "/blog", label: "Back to blog" }}
+  />
   <section class="section">
-    <div class="container">
+    <div class="site-width">
       <div class="row gx-5">
         <!-- blog posts -->
         <div class="lg:col-8">

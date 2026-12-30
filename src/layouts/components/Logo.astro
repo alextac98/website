@@ -1,18 +1,29 @@
 ---
 import config from "@/config/config.json";
 
-const { favicon, title }: { favicon: string; title: string } = config.site;
+const [name, accent] = config.site.logo_text.split(/(tac)$/i);
 ---
 
-<a href="/" class="navbar-brand inline-flex items-center gap-2">
+<a
+  href="/"
+  aria-label={`${config.site.logo_text} home`}
+  class="flex shrink-0 items-center gap-2"
+>
   <img
-    src={favicon}
-    alt={title}
-    class="inline-block h-10 w-10"
-    width="40"
-    height="40"
+    src={config.site.logo}
+    alt=""
+    width={config.site.logo_width}
+    height={config.site.logo_height}
   />
-  <span class="text-2xl font-bold text-dark dark:text-darkmode-dark">
-    AlexTac's Blog
-  </span>
+  <span
+    class="wordmark font-secondary font-extrabold leading-none tracking-tight"
+    >{name}<span class="text-primary dark:text-darkmode-primary">{accent}</span
+    ></span
+  >
 </a>
+
+<style>
+  .wordmark {
+    font-size: clamp(20px, 3vw, 26px);
+  }
+</style>

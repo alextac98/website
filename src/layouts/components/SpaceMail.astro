@@ -1,0 +1,92 @@
+---
+import Astronaut from "@/components/Astronaut.astro";
+---
+
+<svg
+  class="space-mail"
+  viewBox="0 0 360 300"
+  aria-hidden="true"
+  fill="none"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <defs>
+    <linearGradient id="mail-sky" x2=".7" y2="1">
+      <stop stop-color="var(--sky-top)"></stop>
+      <stop offset="1" stop-color="var(--sky-bottom)"></stop>
+    </linearGradient>
+    <linearGradient id="mail-planet" x2=".6" y2="1">
+      <stop stop-color="#ffd077"></stop>
+      <stop offset="1" stop-color="#fb693e"></stop>
+    </linearGradient>
+    <path id="mail-star" d="M0-10Q1-1 8 0 1 1 0 10-1 1-8 0-1-1 0-10Z"></path>
+  </defs>
+
+  <circle cx="207" cy="150" r="123" fill="url(#mail-sky)"></circle>
+  <g fill="currentColor">
+    <use href="#mail-star" transform="translate(154 48) scale(.8)"></use>
+    <use href="#mail-star" transform="translate(327 122)"></use>
+    <use href="#mail-star" transform="translate(169 248) scale(.75)"></use>
+    <circle cx="204" cy="65" r="2.5"></circle>
+    <circle cx="285" cy="82" r="1.8"></circle>
+    <circle cx="131" cy="187" r="2.5"></circle>
+    <circle cx="62" cy="135" r="1.8"></circle>
+    <circle cx="109" cy="270" r="1.8"></circle>
+    <circle cx="270" cy="267" r="2.5"></circle>
+    <circle cx="302" cy="164" r="1.8"></circle>
+  </g>
+  <g fill="#f58a42">
+    <use href="#mail-star" transform="translate(272 37) scale(1.3)"></use>
+    <use href="#mail-star" transform="translate(49 173) scale(.8)"></use>
+    <circle cx="314" cy="216" r="3"></circle>
+    <circle cx="134" cy="72" r="2"></circle>
+  </g>
+
+  <path
+    d="M148 145C106 160 78 127 103 105C128 83 146 124 119 118C100 114 90 89 75 70"
+    stroke="currentColor"
+    stroke-dasharray="5 7"
+    stroke-width="2.5"></path>
+  <g stroke="#152a46" stroke-width="3">
+    <path d="M17 19 106 37 70 54 55 84Z" fill="#ffac58"></path>
+    <path d="M17 19 70 54 55 84 52 59Z" fill="#ee7235"></path>
+    <path d="M17 19 52 59 84 66 70 54Z" fill="#fffdfa"></path>
+    <path d="M55 84 52 59 67 63Z" fill="#ed8040"></path>
+  </g>
+
+  <g
+    transform="translate(224 159) rotate(-26) scale(-1.5 1.5) translate(-39 -50)"
+  >
+    <Astronaut />
+  </g>
+
+  <g transform="translate(85 224) rotate(-27)">
+    <ellipse rx="50" ry="12" stroke="currentColor" stroke-width="4"></ellipse>
+    <circle r="29" fill="url(#mail-planet)"></circle>
+    <path d="M-50 0a50 12 0 0 0 100 0" stroke="currentColor" stroke-width="4"
+    ></path>
+    <path d="M-27 10a50 12 0 0 0 54 0" stroke="#fff6df" stroke-width="4"></path>
+  </g>
+</svg>
+
+<style>
+  .space-mail {
+    --sky-top: #d9ebff;
+    --sky-bottom: #f2f7fe;
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin-inline: auto;
+    color: #548acf;
+  }
+  :global(.dark) .space-mail {
+    --sky-top: #254166;
+    --sky-bottom: #172940;
+    color: #9dc8fa;
+  }
+  @media (max-width: 767px) {
+    .space-mail {
+      width: min(74%, 265px);
+    }
+  }
+</style>

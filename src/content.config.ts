@@ -86,94 +86,26 @@ const aboutCollection = defineCollection({
 const homepageCollection = defineCollection({
   loader: glob({ pattern: "**/-*.{md,mdx}", base: "src/content/homepage" }),
   schema: z.object({
+    description: z.string(),
+    image: z.string(),
     banner: z.object({
       title: z.string(),
-      content: z.string(),
-      button: z.object({
-        enable: z.boolean(),
-        label: z.string(),
-        link: z.string(),
-      }),
+      paragraphs: z.array(z.string()),
     }),
-    mosaic: z.object({
-      columns: z.number().default(12),
-      rows: z.number().default(2),
-      rowHeight: z.number().default(100),
-      animationDuration: z.number().default(0.25),
-      categories: z.array(
+    story: z.object({
+      title: z.string(),
+      moments: z.array(
         z.object({
-          title: z.string(),
+          paragraphs: z.array(z.string()),
           image: z.string(),
-          link: z.string(),
-          colSpan: z.number().optional(),
-          rowSpan: z.number().optional(),
+          alt: z.string(),
+          caption: z.string(),
+          url: z.string(),
+          video: z.boolean().default(false),
         }),
       ),
+      link: z.object({ label: z.string(), url: z.string() }),
     }),
-    aboutme: z.object({
-      title: z.string(),
-      short: z.string(),
-      image: z.string().optional(),
-      long: z.string(),
-      video: z
-        .object({
-          enable: z.boolean(),
-          title: z.string(),
-          thumbnail: z.string().optional(),
-          fallback_url: z.string().optional(),
-        })
-        .optional(),
-      button: z.object({
-        enable: z.boolean(),
-        label: z.string(),
-        link: z.string(),
-      }),
-    }),
-    features: z
-      .array(
-        z.object({
-          title: z.string(),
-          image: z.string(),
-          content: z.string(),
-          bulletpoints: z.array(z.string()),
-          button: z.object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          }),
-        }),
-      )
-      .optional(),
-    featured_projects: z
-      .object({
-        enable: z.boolean(),
-        title: z.string(),
-        description: z.string(),
-        count: z.number().default(3),
-        button: z
-          .object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          })
-          .optional(),
-      })
-      .optional(),
-    recent_posts: z
-      .object({
-        enable: z.boolean(),
-        title: z.string(),
-        description: z.string(),
-        count: z.number().default(3),
-        button: z
-          .object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          })
-          .optional(),
-      })
-      .optional(),
   }),
 });
 
@@ -187,7 +119,6 @@ const ctaSectionCollection = defineCollection({
     enable: z.boolean(),
     title: z.string(),
     description: z.string(),
-    image: z.string(),
     button: z.object({
       enable: z.boolean(),
       label: z.string(),

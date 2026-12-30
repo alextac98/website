@@ -28,9 +28,9 @@ const sortedPosts = sortByDate(filterByTags);
 ---
 
 <Base title={tag}>
-  <PageHeader title={tag} />
+  <PageHeader title={tag} parent={{ href: "/tags", label: "All tags" }} />
   <div class="section-sm pb-0">
-    <div class="container">
+    <div class="site-width">
       <div class="row">
         {
           sortedPosts.map((post) => (

@@ -1,26 +1,33 @@
 ---
+import Social from "@/components/Social.astro";
+import social from "@/config/social.json";
+
 const currentYear = new Date().getFullYear();
 ---
 
-<footer class="bg-light dark:bg-darkmode-light">
-  <!-- <div class="container">
-    <div class="row items-center py-10">
-      <div class="mb-8 text-center lg:col-6 lg:mb-0 lg:text-left">
-        <Logo />
-      </div>
+<div class="rail-anchor">
+  <Social source={social.main} className="social-rail" />
+</div>
 
-      <div class="mb-8 text-center lg:col-6 lg:mb-0 lg:mt-0 lg:text-right">
-        <Social source={social.main} className="social-icons" />
-      </div>
-    </div>
-  </div> -->
-  <div class="border-t border-border py-7 dark:border-darkmode-border">
-    <div
-      class="container text-center text-text-light dark:text-darkmode-text-light"
-    >
-      <p>
-        © {currentYear} Alex Tacescu
-      </p>
-    </div>
+<footer class="pb-9">
+  <div class="site-width flex flex-col items-center gap-3 text-center">
+    <Social source={social.main} className="footer-profiles" />
+    <p>© {currentYear} Alex Tacescu</p>
   </div>
 </footer>
+
+<style>
+  footer::before {
+    content: "";
+    display: block;
+    height: 1px;
+    margin-bottom: 2.25rem;
+    background: linear-gradient(
+      to right,
+      transparent,
+      currentColor,
+      transparent
+    );
+    opacity: 0.22;
+  }
+</style>
