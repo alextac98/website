@@ -1,3 +1,4 @@
-*.jpg filter=lfs diff=lfs merge=lfs -text
-*.jpeg filter=lfs diff=lfs merge=lfs -text
-*.png filter=lfs diff=lfs merge=lfs -text
+# Astro needs the image bytes in deployments that check out Git without LFS.
+*.jpg binary
+*.jpeg binary
+*.png binary
