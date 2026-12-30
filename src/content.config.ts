@@ -86,87 +86,26 @@ const aboutCollection = defineCollection({
 const homepageCollection = defineCollection({
   loader: glob({ pattern: "**/-*.{md,mdx}", base: "src/content/homepage" }),
   schema: z.object({
+    description: z.string(),
+    image: z.string(),
     banner: z.object({
       title: z.string(),
-      content: z.string(),
-      background: z.string(),
+      paragraphs: z.array(z.string()),
     }),
-    selected_work: z
-      .array(
-        z.object({
-          title: z.string(),
-          image: z.string(),
-          wordmark: z.boolean().default(false),
-          description: z.string(),
-          action: z.string(),
-          link: z.string(),
-        }),
-      )
-      .length(3),
-    aboutme: z.object({
+    story: z.object({
       title: z.string(),
-      short: z.string(),
-      image: z.string().optional(),
-      long: z.string(),
-      video: z
-        .object({
-          enable: z.boolean(),
-          title: z.string(),
-          thumbnail: z.string().optional(),
-          fallback_url: z.string().optional(),
-        })
-        .optional(),
-      button: z.object({
-        enable: z.boolean(),
-        label: z.string(),
-        link: z.string(),
-      }),
-    }),
-    features: z
-      .array(
+      moments: z.array(
         z.object({
-          title: z.string(),
+          paragraphs: z.array(z.string()),
           image: z.string(),
-          content: z.string(),
-          bulletpoints: z.array(z.string()),
-          button: z.object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          }),
+          alt: z.string(),
+          caption: z.string(),
+          url: z.string(),
+          video: z.boolean().default(false),
         }),
-      )
-      .optional(),
-    featured_projects: z
-      .object({
-        enable: z.boolean(),
-        title: z.string(),
-        description: z.string(),
-        count: z.number().default(3),
-        button: z
-          .object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          })
-          .optional(),
-      })
-      .optional(),
-    recent_posts: z
-      .object({
-        enable: z.boolean(),
-        title: z.string(),
-        description: z.string(),
-        count: z.number().default(3),
-        button: z
-          .object({
-            enable: z.boolean(),
-            label: z.string(),
-            link: z.string(),
-          })
-          .optional(),
-      })
-      .optional(),
+      ),
+      link: z.object({ label: z.string(), url: z.string() }),
+    }),
   }),
 });
 

@@ -9,6 +9,7 @@ import {
   GoogleTagmanager,
   GoogleTagmanagerNoscript,
 } from "@digi4care/astro-google-tagmanager";
+import Analytics from "@vercel/analytics/astro";
 import { AstroFont } from "astro-font";
 import { ClientRouter } from "astro:transitions";
 import Announcement from "./helpers/Announcement";
@@ -232,7 +233,7 @@ const { title, meta_title, description, image, noindex, canonical } =
     />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
-  <body>
+  <body class="flex min-h-dvh flex-col">
     {/* google tag manager noscript */}
     {
       config.google_tag_manager.enable && (
@@ -243,9 +244,10 @@ const { title, meta_title, description, image, noindex, canonical } =
     {config.announcement.enable && <Announcement client:load />}
     <Header />
     <SearchModal client:load />
-    <main id="main-content">
+    <main id="main-content" class="grow">
       <slot />
     </main>
     <Footer />
+    <Analytics />
   </body>
 </html>

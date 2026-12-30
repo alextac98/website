@@ -24,7 +24,7 @@ const mobileLinks = [{ name: "Home", url: "/", children: [] }, ...menu.main];
             <div class="nav-item">
               <a
                 href={url}
-                class:list={["nav-link", { "resume-link": url === "/resume" }]}
+                class="nav-link"
                 aria-current={pathname === url ? "page" : undefined}
               >
                 {name}
@@ -125,7 +125,7 @@ const mobileLinks = [{ name: "Home", url: "/", children: [] }, ...menu.main];
         mobileLinks.map(({ name, url, children }) => (
           <div class="flex flex-col items-center">
             <a
-              class:list={["nav-link", { "resume-link": url === "/resume" }]}
+              class="nav-link"
               href={url}
               aria-current={pathname === url ? "page" : undefined}
             >

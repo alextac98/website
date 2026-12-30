@@ -1,220 +1,92 @@
 ---
 import ImageMod from "@/components/ImageMod.astro";
-import OrbitPortrait from "@/components/OrbitPortrait.astro";
 import SelectedWork from "@/components/SelectedWork.astro";
+import OrbitPortrait from "@/components/OrbitPortrait.astro";
 import Social from "@/components/Social.astro";
-import ProjectCard from "@/components/ProjectCard.astro";
-import BlogCard from "@/components/BlogCard.astro";
 import social from "@/config/social.json";
 import Base from "@/layouts/Base.astro";
-import { getListPage, getSinglePage } from "@/lib/contentParser.astro";
+import { getListPage } from "@/lib/contentParser.astro";
 import { markdownify } from "@/lib/utils/textConverter";
 import CallToAction from "@/partials/CallToAction.astro";
-import { sortByDate } from "@/lib/utils/sortFunctions";
 
 const homepage = await getListPage("homepage", "-index");
 const call_to_action = await getListPage("ctaSection", "call-to-action");
-
-// Fetch projects and blog posts
-const allProjects = await getSinglePage("projects");
-const allBlogPosts = await getSinglePage("blog");
-
-// Get featured projects (prioritize featured, then sort by date)
-const featuredProjects = sortByDate(
-  allProjects.filter((p) => p.data.featured),
-).slice(0, homepage.data.featured_projects?.count || 3);
-
-// If not enough featured projects, fill with recent ones
-const recentProjects =
-  featuredProjects.length < (homepage.data.featured_projects?.count || 3)
-    ? sortByDate(allProjects.filter((p) => !p.data.featured)).slice(
-        0,
-        (homepage.data.featured_projects?.count || 3) - featuredProjects.length,
-      )
-    : [];
-
-const displayProjects = [...featuredProjects, ...recentProjects];
-
-// Get recent blog posts sorted by date
-const recentPosts = sortByDate(allBlogPosts).slice(
-  0,
-  homepage.data.recent_posts?.count || 3,
-);
-
-const { banner, selected_work, aboutme, featured_projects, recent_posts } =
-  homepage.data;
-const profileLinks = social.main.filter(
-  ({ name }) => name === "github" || name === "linkedin",
-);
+const { banner, story, description, image } = homepage.data;
 ---
 
-<Base>
+<Base description={description} image={image}>
   <div class="home">
     <div class="intro site-width">
       <section class="bio">
         <div class="copy">
           <h1>{banner.title}</h1>
-          <p set:html={markdownify(banner.content)} />
-          <p set:html={markdownify(banner.background)} />
-          <div
-            class="hero-profiles mt-5 items-center gap-5 font-semibold text-text-dark dark:text-darkmode-text-dark"
-          >
-            <Social
-              source={profileLinks}
-              className="-ml-2 flex gap-1 [&_a]:grid [&_a]:size-11 [&_a]:place-items-center [&_a]:rounded-full [&_a]:text-[28px] [&_a]:transition-colors [&_a:hover]:text-primary dark:[&_a:hover]:text-darkmode-primary"
-            />
-            <a class="sm:hidden" href="/resume">Resume</a>
-          </div>
+          {
+            banner.paragraphs.map((paragraph) => (
+              <p set:html={markdownify(paragraph)} />
+            ))
+          }
+          <Social source={social.main} className="profile-links mt-5" />
         </div>
         <OrbitPortrait />
       </section>
-      <SelectedWork items={selected_work} />
+      <SelectedWork />
     </div>
 
-    <!-- About Me -->
-    <section class="section-sm">
-      <div class="site-width">
-        <div class="row items-stretch justify-between">
-          <!-- Left Column: Image (spans full height) -->
-          <div class="mb-8 md:mb-0 md:col-4">
-            {
-              aboutme.image && (
-                <ImageMod
-                  src={aboutme.image}
-                  height={600}
-                  width={400}
-                  alt="Alex Tacescu"
-                  format="webp"
-                  class="rounded-lg w-full h-full object-cover"
-                />
-              )
-            }
-          </div>
-
-          <!-- Right Column: Stacked content -->
-          <div class="md:col-8 [&_p_a]:underline [&_p_a]:underline-offset-4">
-            <!-- Top: Title + Short Text -->
-            <div class="mb-6">
-              <h2 set:html={markdownify(aboutme.title)} class="mb-4" />
-              <p set:html={markdownify(aboutme.short)} />
-            </div>
-
-            <!-- Bottom: Long Text + Video side by side -->
-            <div class="row items-start">
-              <!-- Long Text -->
-              <div class="mb-6 md:mb-0 md:col-6">
-                <p set:html={markdownify(aboutme.long)} />
-                {
-                  aboutme.button.enable && (
-                    <div class="flex justify-center mt-4">
-                      <a
-                        class="btn btn-primary"
-                        href={aboutme.button.link}
-                        target={
-                          aboutme.button.link.startsWith("http")
-                            ? "_blank"
-                            : "_self"
-                        }
-                        rel="noopener"
-                      >
-                        {aboutme.button.label}
-                      </a>
-                    </div>
-                  )
-                }
+    <section class="story site-width" aria-labelledby="story-title">
+      <h2 id="story-title">{story.title}</h2>
+      <div class="moments">
+        {
+          story.moments.map(
+            ({ paragraphs, image, alt, caption, url, video }) => (
+              <div class="moment">
+                <div>
+                  {paragraphs.map((paragraph) => (
+                    <p set:html={markdownify(paragraph)} />
+                  ))}
+                </div>
+                <figure class:list={{ photo: !video }}>
+                  <ImageMod
+                    src={image}
+                    alt={alt}
+                    width={1200}
+                    height={800}
+                    format="webp"
+                  />
+                  <figcaption>
+                    <a href={url}>
+                      {video && (
+                        <svg
+                          width="30"
+                          height="30"
+                          viewBox="0 0 30 30"
+                          aria-hidden="true"
+                        >
+                          <circle
+                            cx="15"
+                            cy="15"
+                            r="14"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                          />
+                          <path d="M12 9 21 15 12 21Z" fill="currentColor" />
+                        </svg>
+                      )}
+                      {caption}
+                      {!video && <span aria-hidden="true">↗</span>}
+                    </a>
+                  </figcaption>
+                </figure>
               </div>
-
-              <!-- Video -->
-              {
-                aboutme.video?.enable && (
-                  <div class="md:col-6">
-                    <h4 class="mb-2">
-                      <a href={aboutme.video.fallback_url}>
-                        {aboutme.video.title}
-                      </a>
-                    </h4>
-                    <div
-                      class="relative w-full"
-                      style="padding-bottom: 56.25%;"
-                    >
-                      <iframe
-                        loading="lazy"
-                        title={aboutme.video.title}
-                        src="https://player.vimeo.com/video/240866723?h=a7d9446a87"
-                        referrerpolicy="strict-origin-when-cross-origin"
-                        allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
-                        allowfullscreen
-                        class="absolute inset-0 w-full h-full rounded-lg shadow-lg"
-                      />
-                    </div>
-                  </div>
-                )
-              }
-            </div>
-          </div>
-        </div>
+            ),
+          )
+        }
       </div>
+      <a class="story-link" href={story.link.url}>
+        {story.link.label}
+        <span aria-hidden="true">→</span>
+      </a>
     </section>
-    <!-- /About Me -->
-
-    <!-- Featured Projects -->
-    {
-      featured_projects?.enable && (
-        <section class="section-sm">
-          <div class="site-width">
-            <div class="mb-12 text-center">
-              <h2 class="mb-4">{featured_projects.title}</h2>
-              <p class="text-lg">{featured_projects.description}</p>
-            </div>
-            <div class="row">
-              {displayProjects.map((project) => (
-                <div class="mb-8 md:col-6 lg:col-4">
-                  <ProjectCard data={project} basePath="projects" />
-                </div>
-              ))}
-            </div>
-            {featured_projects.button?.enable && (
-              <div class="mt-8 text-center">
-                <a class="btn btn-primary" href={featured_projects.button.link}>
-                  {featured_projects.button.label}
-                </a>
-              </div>
-            )}
-          </div>
-        </section>
-      )
-    }
-    <!-- /Featured Projects -->
-
-    <!-- Recent Blog Posts -->
-    {
-      recent_posts?.enable && (
-        <section class="section-sm">
-          <div class="site-width">
-            <div class="mb-12 text-center">
-              <h2 class="mb-4">{recent_posts.title}</h2>
-              <p class="text-lg">{recent_posts.description}</p>
-            </div>
-            <div class="row">
-              {recentPosts.map((post) => (
-                <div class="mb-8 md:col-6 lg:col-4">
-                  <BlogCard data={post} />
-                </div>
-              ))}
-            </div>
-            {recent_posts.button?.enable && (
-              <div class="mt-8 text-center">
-                <a class="btn btn-primary" href={recent_posts.button.link}>
-                  {recent_posts.button.label}
-                </a>
-              </div>
-            )}
-          </div>
-        </section>
-      )
-    }
-    <!-- /Recent Blog Posts -->
-
     <CallToAction call_to_action={call_to_action} />
   </div>
 </Base>
@@ -224,18 +96,18 @@ const profileLinks = social.main.filter(
     position: relative;
     isolation: isolate;
     --spacing-section: clamp(4rem, 8vw, 7rem);
-    padding-bottom: var(--spacing-section);
+    padding-bottom: clamp(32px, 4vw, 64px);
     background:
       radial-gradient(ellipse 65% 32rem at 10% 32%, #ffd49a24, transparent),
       radial-gradient(ellipse 70% 45rem at 96% 67%, #abd4ff2b, transparent);
   }
-  .home > .section-sm {
+  .home > :global(#connect) {
     padding-block: var(--spacing-section) 0;
   }
   :global(.dark) .home {
     background:
-      radial-gradient(ellipse 65% 38rem at 8% 30%, #1b365a77, transparent),
-      radial-gradient(ellipse 75% 50rem at 98% 68%, #23365980, transparent);
+      radial-gradient(ellipse 65% 38rem at 8% 30%, #1b365a0e, transparent),
+      radial-gradient(ellipse 75% 50rem at 98% 68%, #23365914, transparent);
   }
   /* One sky across every section, brightest beside the portrait and in the margins. */
   :global(.dark) .home::before {
@@ -275,10 +147,11 @@ const profileLinks = social.main.filter(
       );
     mask-composite: intersect, add, add;
   }
-  .home :global(article.group) {
-    background: transparent;
+  #story-title {
+    scroll-margin-top: 88px;
   }
-  .home :global(.section-sm h2) {
+  .story h2,
+  .home :global(#connect h2) {
     font-size: clamp(28px, 4.8vw, 50px);
     letter-spacing: -0.04em;
   }
@@ -311,25 +184,130 @@ const profileLinks = social.main.filter(
   }
   .copy {
     font-size: clamp(16px, 2.6cqw, 22px);
-    line-height: 1.55;
+    line-height: 1.6;
   }
   .copy p {
-    max-width: 46ch;
+    max-width: 52ch;
     margin-top: 1em;
     text-wrap: pretty;
   }
-  .copy p :global(a) {
+  .home p :global(a) {
     color: var(--color-primary);
     text-decoration: underline;
     text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
     text-underline-offset: 3px;
     font-weight: 600;
   }
-  :global(.dark) .copy p :global(a) {
+  :global(.dark) .home p :global(a) {
     color: var(--color-darkmode-primary);
   }
-  .copy p :global(a:hover) {
+  .home p :global(a:hover) {
     text-decoration-color: currentColor;
+  }
+  .story-link {
+    justify-self: end;
+    font-size: clamp(15px, 1.8vw, 18px);
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+  :global(.dark) .story-link {
+    color: var(--color-darkmode-primary);
+  }
+  .story-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .story {
+    display: grid;
+    align-items: center;
+    margin-top: var(--spacing-section);
+    gap: clamp(18px, 2.4vw, 32px);
+  }
+  .moments {
+    display: grid;
+    gap: clamp(32px, 4vw, 56px);
+  }
+  .moment {
+    display: grid;
+    align-items: center;
+    gap: clamp(18px, 2.4vw, 32px);
+  }
+  .moment p + p {
+    margin-top: 0.8em;
+  }
+  .moment p,
+  .home :global(#connect p) {
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  figure {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #0e1521;
+  }
+  figure :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  figcaption {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 4% 5%;
+    background: linear-gradient(transparent 65%, #050b19e6);
+    color: white;
+    font-size: clamp(14px, 1.4vw, 18px);
+  }
+  figcaption a {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 12px);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  figcaption svg {
+    flex-shrink: 0;
+  }
+  figcaption a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  figure:has(a:focus-visible) {
+    outline: 3px solid var(--color-darkmode-primary);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    figure :global(img) {
+      transition: transform 0.6s ease-out;
+    }
+    figure:has(a:is(:hover, :focus-visible)) :global(img) {
+      transform: scale(1.04);
+    }
+  }
+  @media (min-width: 900px) {
+    .moment {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(32px, 4vw, 56px);
+    }
+    .moment:nth-child(even) figure {
+      order: -1;
+    }
+    .photo {
+      align-self: stretch;
+    }
+    .photo :global(img) {
+      height: 100%;
+    }
+  }
+  @media (min-width: 1200px) {
+    figure :global(img) {
+      aspect-ratio: 16 / 9;
+    }
   }
   @media (max-width: 622px) {
     :global(.dark) .home::before {

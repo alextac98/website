@@ -8,10 +8,6 @@
   @apply text-primary dark:text-darkmode-primary underline underline-offset-4;
 }
 
-.nav-link.resume-link {
-  @apply rounded-xl border border-primary/60 px-4 py-2 text-primary no-underline hover:bg-primary/10 dark:border-darkmode-primary/60 dark:text-darkmode-primary dark:hover:bg-darkmode-primary/10;
-}
-
 .header {
   @apply text-text-dark dark:text-darkmode-text-dark py-3;
 }
@@ -74,17 +70,24 @@ html:has(#mobile-menu[open]) {
   line-height: 1.7;
 }
 
-#mobile-menu .resume-link {
-  font-size: 20px;
-  padding-inline: 26px;
+.profile-links {
+  @apply -ml-2 flex gap-1 text-text-dark dark:text-darkmode-text-dark;
 }
 
-.hero-profiles,
-.social-rail {
+.profile-links a {
+  @apply grid size-[44px] place-items-center rounded-full text-[28px] hover:text-primary dark:hover:text-darkmode-primary;
+}
+
+.rail-anchor {
+  display: none;
+}
+
+.footer-profiles {
   display: flex;
 }
 
 .menu-socials a,
+.footer-profiles a,
 .social-rail a {
   @apply grid place-items-center text-[22px] hover:text-primary dark:hover:text-darkmode-primary;
   width: 44px;
@@ -109,17 +112,30 @@ html:has(#mobile-menu[open]) {
   }
 }
 
-/* Use the existing footer links as a rail when there's room on both sides. */
+body:has(#connect .profile-links) .footer-profiles {
+  display: none;
+}
+
 @media (min-width: 72rem) and (min-height: 30rem) {
-  .hero-profiles {
+  #connect .profile-links,
+  .footer-profiles {
     display: none;
   }
 
-  .social-rail {
-    position: fixed;
+  /* The anchor sits just before the footer and takes up no page space. */
+  .rail-anchor {
+    display: block;
+    position: sticky;
     z-index: 20;
+    bottom: 0;
+    height: 0;
+  }
+
+  .social-rail {
+    position: absolute;
     left: min(48px, (100% - var(--site-width)) / 4 - 22px);
     bottom: 0;
+    display: flex;
     flex-direction: column;
     align-items: center;
     gap: 6px;

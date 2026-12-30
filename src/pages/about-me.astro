@@ -1,17 +1,18 @@
 ---
+import { render } from "astro:content";
+
 import ImageMod from "@/components/ImageMod.astro";
 import Base from "@/layouts/Base.astro";
 import { getListPage } from "@/lib/contentParser.astro";
-import { markdownify } from "@/lib/utils/textConverter";
-import { render } from "astro:content";
+import PageHeader from "@/partials/PageHeader.astro";
 
 const aboutIndex = await getListPage("about-me", "-index");
-const { Content } = await render(aboutIndex);
-const { title, description, meta_title, image, show_image } = aboutIndex.data;
-
 if (aboutIndex.data.draft) {
   return Astro.redirect("/404");
 }
+
+const { Content } = await render(aboutIndex);
+const { title, description, meta_title, image, show_image } = aboutIndex.data;
 ---
 
 <Base
@@ -20,28 +21,88 @@ if (aboutIndex.data.draft) {
   description={description}
   image={image}
 >
-  <section class="section-sm">
-    <div class="site-width">
-      <div class="row justify-center">
-        <div class="lg:col-10">
-          {
-            image && show_image !== false && (
-              <ImageMod
-                class="mx-auto mb-6 rounded-lg"
-                src={image}
-                width={200}
-                height={200}
-                alt={title}
-                format="webp"
-              />
-            )
-          }
-          <h1 set:html={markdownify(title)} class="mb-6 text-center" />
-          <div class="content [&_h2]:scroll-mt-28">
-            <Content />
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <PageHeader title={title} />
+  <div class="site-width biography">
+    <article>
+      {
+        image && show_image && (
+          <ImageMod
+            class="mx-auto mb-6 rounded-lg"
+            src={image}
+            width={200}
+            height={200}
+            alt={title}
+            format="webp"
+          />
+        )
+      }
+      <Content />
+    </article>
+  </div>
 </Base>
+
+<style>
+  .biography {
+    container-type: inline-size;
+    padding-bottom: clamp(3rem, 6vw, 6rem);
+  }
+  article {
+    max-width: 68ch;
+    margin-inline: auto;
+    font-size: clamp(17px, 1.55vw, 20px);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+  article :global(p + p) {
+    margin-top: 1em;
+  }
+  article :global(h2) {
+    clear: both;
+    margin: 1.5em 0 0.5em;
+    font-size: clamp(26px, 3.2vw, 36px);
+    letter-spacing: -0.035em;
+    scroll-margin-top: 6rem;
+    text-wrap: balance;
+  }
+  article :global(a) {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  :global(.dark) article :global(a) {
+    color: var(--color-darkmode-primary);
+  }
+  article :global(a:hover) {
+    text-decoration-color: currentColor;
+  }
+  article :global(figure) {
+    margin: 1.5em auto;
+    max-width: 480px;
+  }
+  article :global(figure img) {
+    width: 100%;
+    border-radius: 16px;
+  }
+  article :global(figcaption) {
+    margin-top: 0.65em;
+    font-size: 15px;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  @container (min-width: 760px) {
+    article :global(figure) {
+      float: right;
+      --outset: max(-16ch, (100% - 100cqw) / 2);
+      width: 46%;
+      margin: 1.25em var(--outset) 1em 2em;
+    }
+    article :global(figure:nth-of-type(even)) {
+      float: left;
+      margin-inline: var(--outset) 2em;
+    }
+    article :global(figure + p) {
+      margin-top: 1em;
+    }
+  }
+</style>

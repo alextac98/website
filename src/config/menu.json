@@ -11,6 +11,10 @@
         {
           "name": "Awards",
           "url": "/awards"
+        },
+        {
+          "name": "Resume",
+          "url": "/resume"
         }
       ]
     },
@@ -21,10 +25,6 @@
     {
       "name": "Blog",
       "url": "/blog"
-    },
-    {
-      "name": "Resume",
-      "url": "/resume"
     }
   ]
 }

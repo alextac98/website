@@ -5,10 +5,13 @@ import social from "@/config/social.json";
 const currentYear = new Date().getFullYear();
 ---
 
+<div class="rail-anchor">
+  <Social source={social.main} className="social-rail" />
+</div>
+
 <footer class="pb-9">
   <div class="site-width flex flex-col items-center gap-3 text-center">
-    <a class="sm:hidden hover:underline" href="/resume">Resume</a>
-    <Social source={social.main} className="social-rail" />
+    <Social source={social.main} className="footer-profiles" />
     <p>© {currentYear} Alex Tacescu</p>
   </div>
 </footer>

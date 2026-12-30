@@ -1,60 +1,33 @@
 ---
+description: "I’m Alex Tacescu, a software engineer and space nerd. Here’s what I’ve built, from a robot cat to flight software, and what I’m tinkering with now."
+image: "/images/companies/Inversion/Ray-OnOrbit.jpg"
+
 banner:
-  title: "Alex Tacescu"
-  content: "I’m the founder and CEO of [Lotru](https://lotru.com). We’re building Merlin, a private AI assistant that runs on hardware you own."
-  background: "Previously, I was Director of Software at [Inversion](https://www.inversionspace.com/) and worked on Falcon flight software at [SpaceX](https://www.spacex.com/)."
+  title: "Hi, I’m Alex!"
+  paragraphs:
+    - "I’m a software engineer, a maker, and a space nerd. I love building things and figuring out how to make them smart. For fun, I tinker with my homelab, design parts to 3D print, and take on woodworking projects."
+    - "Today I’m the founder and CEO of [Lotru](https://lotru.com), trying to bring intelligence and privacy back to consumers. Before that, I was Director of Software at [Inversion](https://www.inversionspace.com/) and a Falcon flight software engineer at [SpaceX](https://www.spacex.com/)."
 
-selected_work:
-  - title: "Merlin"
-    image: "/images/companies/lotru.png"
-    wordmark: true
-    description: "A private assistant for your smart home, inbox, and calendar."
-    action: "Meet Merlin"
-    link: "https://lotru.com/merlin"
-  - title: "Ray"
-    image: "/images/companies/Inversion/Ray-OnOrbit.jpg"
-    description: "I led software development for Inversion’s first spacecraft to reach orbit."
-    action: "Explore Inversion"
-    link: "https://www.inversionspace.com/"
-  - title: "SmallKat"
-    image: "/images/projects/SmallKat/SmallKat.jpg"
-    description: "A low-cost, four-legged robot we built at WPI for robotics research."
-    action: "See the build"
-    link: "/projects/smallkat-mqp"
-
-aboutme:
-  title: "From robots to rockets"
-  short: "I got hooked on robotics when I was eight and saved up for a LEGO Mindstorms kit. Years later, I was writing flight software at [SpaceX](https://www.spacex.com/) and helping launch missions like NASA's DART and Inspiration4."
-  image: "/images/personal/AlexHarvardClub.png"
-  long: "I still build things for fun. I made [Prismo](/projects/prismo) to debug robots from the terminal and [Gridfinity Center](/projects/gridfinity-center) to design custom bins I can 3D print. This is where I share my projects and the tricks I pick up along the way."
-  video:
-    enable: true
-    title: "Watch me on The Tonight Show!"
-    fallback_url: "https://www.nbc.com/the-tonight-show/video/ge-fallonventions-project-maverick/3017453"
-  button:
-    enable: true
-    label: "More about me"
-    link: "/about-me"
-
-# Featured Projects Section
-featured_projects:
-  enable: true
-  title: "Featured Projects"
-  description: "Check out some of my favorite projects spanning robotics, aerospace, and software engineering."
-  count: 3
-  button:
-    enable: true
-    label: "View All Projects"
-    link: "/projects"
-
-# Recent Blog Posts Section
-recent_posts:
-  enable: true
-  title: "Latest Blog Posts"
-  description: "Tips, tutorials, and insights from my experiences in engineering and technology."
-  count: 3
-  button:
-    enable: true
-    label: "View All Posts"
-    link: "/blog"
+story:
+  title: "From LEGO to orbit"
+  moments:
+    - paragraphs:
+        - "I was eight when I saved up for a LEGO Mindstorms kit. In high school, I saw how hard Parkinson’s made it for my grandfather to walk, so I built [Project Maverick](/projects/project-maverick), a robotic walking aid that could move in any direction."
+        - "I got to show Maverick to Jimmy Fallon on the Tonight Show, and a trip to the International Science and Engineering Fair led to [an asteroid being named after me](/awards/asteroid-tacescu). So my name made it to space before my code did."
+      image: "/images/awards/tonight-show.jpg"
+      alt: "Demonstrating Project Maverick with Jimmy Fallon"
+      caption: "Watch me on the Tonight Show!"
+      url: "/awards/tonight-show"
+      video: true
+    - paragraphs:
+        - "Years later at [SpaceX](https://www.spacex.com/), I worked on Falcon flight software across many missions. I helped send 16 people into orbit and [NASA’s DART spacecraft](https://science.nasa.gov/mission/dart/) on a collision course with a *different* asteroid."
+        - "At [Inversion](https://www.inversionspace.com/), I led the software team behind Ray, our first spacecraft in orbit (first contact in only 4 minutes 21 seconds)! As the Director of Software, I also architected the flight and ground software ecosystems for the next generation of advanced reentry vehicles (including Arc) and was heavily involved with hardware development."
+        - "We were early adopters of AI agents in aerospace. I built the platform our engineers used, and I’m still working on the same puzzle today — how to make AI useful without giving up privacy."
+      image: "/images/companies/Inversion/Ray-OnOrbit.jpg"
+      alt: "Inversion’s Ray spacecraft in orbit with the curve of Earth behind it"
+      caption: "Ray in orbit · Inversion"
+      url: "https://www.inversionspace.com/"
+  link:
+    label: "Learn more about me"
+    url: "/about-me"
 ---

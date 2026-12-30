@@ -1,17 +1,86 @@
 ---
-import Breadcrumbs from "@/components/Breadcrumbs.astro";
+import Astronaut from "@/components/Astronaut.astro";
 import { humanize } from "@/lib/utils/textConverter";
 
-const { title = "" }: { title?: string } = Astro.props;
+interface Props {
+  title?: string;
+  parent?: { href: string; label: string };
+}
+
+const { title = "", parent } = Astro.props;
 ---
 
-<section>
-  <div class="site-width text-center">
-    <div
-      class="rounded-2xl bg-gradient-to-b from-body to-light px-8 py-14 dark:from-darkmode-body dark:to-darkmode-light"
-    >
-      <h1 set:text={humanize(title)} />
-      <Breadcrumbs className="mt-6" />
-    </div>
+<header class="page-heading site-width">
+  <div>
+    {
+      parent && (
+        <a
+          class="mb-2 inline-block font-semibold text-primary hover:underline dark:text-darkmode-primary"
+          href={parent.href}
+        >
+          <span aria-hidden="true">← </span>
+          {parent.label}
+        </a>
+      )
+    }
+    <h1>{humanize(title)}</h1>
   </div>
-</section>
+  <!-- Crop the straight end of the tether as the title takes up more room. -->
+  <svg
+    viewBox="-1280 0 1600 104"
+    preserveAspectRatio="xMaxYMid slice"
+    aria-hidden="true"
+    fill="currentColor"
+  >
+    <path
+      d="M-1400 52H46C93 52 133 84 163 54C193 24 147 13 143 38S182 91 249 56"
+      fill="none"
+      stroke="currentColor"
+      stroke-opacity=".55"
+      stroke-width="1.5"></path>
+    <circle cx="95" cy="31" r="1.8"></circle>
+    <circle cx="204" cy="84" r="1.5"></circle>
+    <path d="M214 13q0 8 7 8-7 0-7 8 0-8-7-8 7 0 7-8"></path>
+    <path d="M303 21q0 10 8 10-8 0-8 10 0-10-8-10 8 0 8-10" fill="#f58a42"
+    ></path>
+    <g transform="translate(264 52) rotate(27) scale(.72) translate(-39 -49)">
+      <Astronaut />
+    </g>
+  </svg>
+</header>
+
+<style>
+  .page-heading {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-block: clamp(1.5rem, 3vw, 3rem);
+  }
+
+  .page-heading > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    line-height: 1.1;
+  }
+
+  svg {
+    flex: 1 0 auto;
+    width: clamp(72px, 8vw, 112px);
+    height: clamp(68px, 8vw, 104px);
+    color: #548acf;
+    mask-image: linear-gradient(to right, transparent, black min(24%, 100px));
+  }
+
+  :global(.dark) svg {
+    color: #9dc8fa;
+  }
+
+  .page-heading + :global(.section),
+  .page-heading + :global(.section-sm) {
+    padding-top: 0;
+  }
+</style>

@@ -52,7 +52,10 @@ const sortedItems = [...filteredPosts, ...filteredProjects].sort(
 ---
 
 <Base title={category}>
-  <PageHeader title={category} />
+  <PageHeader
+    title={category}
+    parent={{ href: "/categories", label: "All categories" }}
+  />
   <div class="section-sm pb-0">
     <div class="site-width">
       <div class="row">

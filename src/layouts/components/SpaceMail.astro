@@ -43,12 +43,11 @@ import Astronaut from "@/components/Astronaut.astro";
   </g>
 
   <path
-    class="trail"
     d="M148 145C106 160 78 127 103 105C128 83 146 124 119 118C100 114 90 89 75 70"
     stroke="currentColor"
     stroke-dasharray="5 7"
     stroke-width="2.5"></path>
-  <g class="plane" stroke="#152a46" stroke-width="3">
+  <g stroke="#152a46" stroke-width="3">
     <path d="M17 19 106 37 70 54 55 84Z" fill="#ffac58"></path>
     <path d="M17 19 70 54 55 84 52 59Z" fill="#ee7235"></path>
     <path d="M17 19 52 59 84 66 70 54Z" fill="#fffdfa"></path>
@@ -84,20 +83,6 @@ import Astronaut from "@/components/Astronaut.astro";
     --sky-top: #254166;
     --sky-bottom: #172940;
     color: #9dc8fa;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .plane {
-      transition: transform 0.45s ease-out;
-    }
-    .trail {
-      transition: stroke-dashoffset 0.6s ease-out;
-    }
-    :global(#connect:has(a:hover, a:focus-visible)) .plane {
-      transform: translate(-7px, -5px);
-    }
-    :global(#connect:has(a:hover, a:focus-visible)) .trail {
-      stroke-dashoffset: -24;
-    }
   }
   @media (max-width: 767px) {
     .space-mail {
