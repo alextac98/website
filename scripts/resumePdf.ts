@@ -2,9 +2,16 @@ import binary from "@sparticuz/chromium";
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
+import matter from "gray-matter";
 import { chromium, type Browser } from "playwright-core";
 
 const PDF_NAME = "Alex-Tacescu-Resume.pdf";
+
+// Astro includes the draft's redirect to /404 in its list of built pages.
+function isDraft(): boolean {
+  const file = new URL("../src/content/resume/-index.mdx", import.meta.url);
+  return matter.read(fileURLToPath(file)).data.draft === true;
+}
 
 async function launchBrowser(): Promise<Browser> {
   const executablePath = process.env.CHROMIUM_PATH;
@@ -63,19 +70,20 @@ export function resumePdf(site: URL): AstroIntegration {
   return {
     name: "resume-pdf",
     hooks: {
-      "astro:build:done": async ({ dir, pages }) => {
-        if (
-          !pages.some(
-            ({ pathname }) => pathname.replace(/\/$/, "") === "resume",
-          )
-        )
-          return;
+      "astro:build:done": async ({ dir }) => {
+        if (isDraft()) return;
         await writeFile(new URL(PDF_NAME, dir), await renderPdf(site, dir));
       },
       "astro:server:setup": ({ server }) => {
         server.middlewares.use("/" + PDF_NAME, async (_req, res, next) => {
           try {
-            const origin = new URL(server.resolvedUrls!.local[0]);
+            if (isDraft()) {
+              res.statusCode = 404;
+              res.end();
+              return;
+            }
+            const { local, network } = server.resolvedUrls!;
+            const origin = new URL(local[0] ?? network[0]);
             const pdf = await renderPdf(site, origin);
             res.setHeader("Content-Type", "application/pdf");
             res.setHeader("Content-Disposition", "inline");
