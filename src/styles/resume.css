@@ -1,0 +1,389 @@
+.resume-tools {
+  display: flex;
+  align-items: center;
+  gap: 2em;
+}
+
+.resume-tools .page-heading {
+  flex: 1;
+  width: auto;
+}
+
+.resume {
+  --link: var(--color-primary);
+  --line: var(--color-border);
+  --heading: var(--color-text-dark);
+  --muted: var(--color-text-light);
+  --company: #b92f2c;
+  --paper: var(--color-body);
+  max-width: 920px;
+  padding: 1em 0 4em;
+  font:
+    400 clamp(16px, 1.32vw, 18px)/1.45 Lato,
+    sans-serif;
+
+  h2,
+  h3,
+  .resume-name,
+  strong {
+    font-family: inherit;
+    font-weight: 700;
+    letter-spacing: normal;
+    color: var(--heading);
+  }
+
+  .resume-name {
+    text-align: center;
+    font-size: 2.15em;
+    line-height: 1.15;
+    padding-bottom: 0.24em;
+    border-bottom: 0.08em solid;
+    text-transform: uppercase;
+  }
+
+  address,
+  address > *,
+  .job-details,
+  .job-details span {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  address {
+    justify-content: center;
+    gap: 0;
+    margin-top: 0.6em;
+    font-style: normal;
+    font-size: 1.12em;
+    font-weight: 700;
+  }
+
+  address > :is(a, span) {
+    color: var(--heading);
+    padding-inline: 1.35em;
+  }
+
+  address > a:not(:first-child) {
+    border-left: 0.12em solid;
+  }
+
+  h2 {
+    text-transform: uppercase;
+    margin: 1.15em 0 0.4em;
+    padding-bottom: 0.18em;
+    border-bottom: 1.5px solid;
+    font-size: 1.2em;
+    scroll-margin-top: 88px;
+  }
+
+  h2:has(a) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.3em;
+  }
+
+  h2 a {
+    text-transform: none;
+    font-size: 0.78em;
+  }
+
+  h3 {
+    font-size: 1.18em;
+    font-weight: 400;
+  }
+
+  h3 a {
+    color: var(--company);
+    font-size: 0.88em;
+    font-weight: 700;
+    display: inline-block;
+    margin-left: 0.2em;
+
+    &.company-only {
+      font-size: 1em;
+      margin-left: 0;
+    }
+  }
+
+  a {
+    color: var(--link);
+  }
+
+  a:hover,
+  a:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  li + li {
+    margin-top: 0.26em;
+  }
+
+  p + p {
+    margin-top: 0.9em;
+  }
+
+  h2:has(a[href="/awards"]) + ul li {
+    padding-left: 4.4em;
+
+    strong {
+      float: left;
+      margin-left: -4.4em;
+    }
+  }
+}
+
+.resume-entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+.resume-entry-header + p {
+  margin-top: 0.55em;
+}
+
+.resume-entry-header .logo-preview {
+  flex: 0 0 19%;
+}
+
+.resume-logo {
+  outline-offset: 4px;
+
+  &:focus-visible {
+    outline: 2px solid var(--link);
+  }
+
+  img {
+    width: 100%;
+    height: 2.5em;
+    object-fit: contain;
+  }
+
+  img + img {
+    display: none;
+  }
+}
+
+.resume-job {
+  & + & {
+    margin-top: 1em;
+    padding-top: 1em;
+    border-top: 1px dashed var(--line);
+  }
+
+  h4 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.12em 0.85em;
+    margin-top: 0.65em;
+    color: var(--heading);
+    font:
+      700 1em/1.3 Lato,
+      sans-serif;
+    letter-spacing: normal;
+
+    span {
+      color: var(--muted);
+      font-size: 0.9em;
+      font-weight: 400;
+    }
+  }
+
+  h4 + p {
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+
+  ul {
+    list-style: disc;
+    padding-left: 1.15em;
+    margin-top: 0.45em;
+  }
+}
+
+.resume .job-details {
+  color: var(--muted);
+  margin-top: 0.24em;
+  font-size: 0.9em;
+  flex-wrap: wrap;
+  gap: 0.4em 1.6em;
+
+  svg {
+    font-size: 0.9em;
+  }
+}
+
+@media screen {
+  .dark .resume {
+    --heading: var(--color-darkmode-text-dark);
+    --muted: var(--color-darkmode-text-light);
+    --line: var(--color-darkmode-border);
+    --link: var(--color-darkmode-primary);
+    --company: #ff9990;
+    --paper: var(--color-darkmode-light);
+
+    .resume-logo img {
+      &:first-child:not(:only-child) {
+        display: none;
+      }
+
+      & + img {
+        display: block;
+      }
+    }
+  }
+
+  .resume address .print-phone {
+    display: none;
+  }
+
+  .resume :is(p, li) a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+    text-underline-offset: 3px;
+  }
+}
+
+@media screen and (max-width: 740px) {
+  .resume-tools {
+    display: block;
+    text-align: center;
+  }
+
+  .resume-tools .page-heading {
+    text-align: left;
+  }
+
+  .resume {
+    padding-top: 1.5em;
+  }
+
+  .resume .resume-name {
+    font-size: 1.85em;
+  }
+
+  .resume address {
+    font-size: 0.93em;
+  }
+
+  .resume address > :is(a, span) {
+    padding-inline: 0.6em;
+  }
+
+  .resume h3 a {
+    display: block;
+    margin: 0.12em 0 0;
+  }
+
+  .resume-entry-header .logo-preview {
+    flex-basis: 24%;
+  }
+
+  .resume .job-details {
+    column-gap: 1em;
+  }
+}
+
+@media screen and (max-width: 540px) {
+  .resume address {
+    flex-wrap: wrap;
+    row-gap: 0.4em;
+  }
+
+  .resume .resume-location {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  .resume address .resume-location + a {
+    border-left: none;
+  }
+}
+
+@media screen and (max-width: 380px) {
+  .resume address svg {
+    display: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 0.45in 0.5in;
+  }
+
+  body:has(.resume) {
+    display: block;
+    min-height: auto;
+    background: white;
+    color-scheme: light;
+    color: #434b55;
+  }
+
+  body:has(.resume) > :not(main),
+  .resume .print-phone + .resume-location,
+  .resume-tools {
+    display: none;
+  }
+
+  .resume {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    font-size: 10pt;
+    line-height: 1.19;
+
+    address > :is(a, span) {
+      padding-inline: 1em;
+    }
+
+    h2 {
+      margin: 0.72em 0 0.28em;
+      padding-bottom: 0.15em;
+    }
+
+    .resume-job + .resume-job {
+      margin-top: 0.4em;
+      padding-top: 0.4em;
+    }
+
+    .resume-job ul {
+      margin-top: 0.32em;
+    }
+
+    .resume-job h4 {
+      margin-top: 0.32em;
+    }
+
+    .resume-job h4 + ul,
+    .resume-job h4 + p + ul {
+      margin-top: 0.1em;
+    }
+
+    h2,
+    h3,
+    header {
+      break-after: avoid;
+    }
+
+    li,
+    p,
+    .resume-job,
+    #technical-skills + ul {
+      break-inside: avoid;
+    }
+
+    li + li {
+      margin-top: 0.17em;
+    }
+
+    p + p {
+      margin-top: 0.55em;
+    }
+  }
+}

@@ -1,6 +1,7 @@
-ARG INSTALLER=yarn
+ARG INSTALLER=pnpm
 
 FROM node:22.20.0-alpine AS base
+RUN corepack enable
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -15,13 +16,15 @@ COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
 RUN \
   if [ "${INSTALLER}" == "yarn" ]; then yarn --frozen-lockfile; \
   elif [ "${INSTALLER}" == "npm" ]; then npm ci; \
-  elif [ "${INSTALLER}" == "pnpm" ]; then yarn global add pnpm && pnpm i --frozen-lockfile; \
+  elif [ "${INSTALLER}" == "pnpm" ]; then pnpm install --frozen-lockfile; \
   else echo "Valid installer not set." && exit 1; \
   fi
 
 
 # Rebuild the source code only when needed
 FROM base AS builder
+RUN apk add --no-cache chromium font-liberation
+ENV CHROMIUM_PATH=/usr/bin/chromium
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

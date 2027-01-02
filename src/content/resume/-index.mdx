@@ -1,0 +1,215 @@
+---
+title: "Interactive Resume"
+name: "Alex Tacescu"
+description: "Engineering leader who builds teams and sets technical strategy for complex hardware and software systems. Brings deep expertise in embedded software, simulation, AI agents, and embedded AI for robotics. Works alongside engineers on architecture and integration from prototype through deployment."
+image: "/images/companies/Inversion/Ray-OnOrbit.jpg"
+location: "Long Beach, CA"
+email: "alextac98@gmail.com"
+phone: "(559) 301-6222"
+draft: false
+---
+
+import Photo from "@/components/ResumePhoto.astro";
+import ResumeEntryHeader from "@/components/ResumeEntryHeader.astro";
+import ResumeJob from "@/components/ResumeJob.astro";
+import inversion from "../../../public/images/companies/Inversion/Inversion-Logo-Black-4k.png";
+import inversionDark from "../../../public/images/companies/Inversion/Inversion-Logo-White-4k.png";
+import spacex from "@/assets/resume/spacex.webp";
+import spacexDark from "@/assets/resume/spacex-dark.svg";
+import amazon from "@/assets/resume/amazon-robotics.svg";
+import amazonDark from "@/assets/resume/amazon-robotics-dark.svg";
+import tesla from "@/assets/resume/tesla.svg";
+import wpi from "@/assets/resume/wpi.png";
+import wpiDark from "@/assets/resume/wpi-dark.svg";
+
+export const ray = {
+  src: "/images/companies/Inversion/Ray-OnOrbit.jpg",
+  caption: "Ray in orbit · Inversion",
+};
+
+export const smallKat = {
+  src: "/images/projects/SmallKat/SmallKat.jpg",
+  caption: "SmallKat · WPI",
+};
+
+## Work Experience
+
+<ResumeJob
+  organization="Inversion Space"
+  href="https://www.inversionspace.com/"
+  logo={inversion}
+  darkLogo={inversionDark}
+  preview={ray}
+  dates="Sep 2023 – Dec 2026"
+  location="Los Angeles, CA"
+>
+
+#### Director of Software <span>May 2025 – Dec 2026</span>
+
+Lead Software Engineer (Feb 2025) → Interim Director (May 2025) → Director (Jan 2026)
+
+- Grew the software team from two engineers to eight and established Inversion’s software development processes.
+- Owned software decisions across the company and served as the primary advisor on software strategy to the CEO, CTO, and Senior Director of IT.
+- Defined the flight and ground software architecture for Arc, Inversion’s next reentry vehicle.
+- Led early development of Inversion’s first flight computer. Co-designed the avionics architecture for <Photo href="https://x.com/InversionSpace/status/2120221071043613103" src="/images/companies/Inversion/zenith.webp" caption="Zenith flight computer · Inversion" position="center 80%">Zenith</Photo> and contributed to the design of its successor.
+- Directed the company-wide rollout of AI agents under ITAR requirements.
+
+#### Flight Software Engineer II <span>Sep 2023 – Feb 2025</span>
+
+- Primary responsible engineer for flight and ground software on the <Photo href="https://www.youtube.com/watch?v=vG6Gxr3Rv4E" {...ray}>Ray</Photo> reentry vehicle. Served as primary operator on its first flight in January 2025 and established first contact in 4 minutes and 21 seconds.
+- Architected and developed the flight-to-ground communications stack, including telemetry encoding and decoding, the software-defined radio interface, and the ground command system.
+- Designed and debugged hardware drivers for flight components and performed preflight checkouts.
+
+</ResumeJob>
+
+<ResumeJob
+  title="Falcon Flight Software Operations Engineer"
+  organization="SpaceX"
+  href="https://www.spacex.com/"
+  logo={spacex}
+  darkLogo={spacexDark}
+  preview={{
+    src: "/images/companies/crew-4-launch.webp",
+    caption: "Falcon 9 launching Crew-4 · SpaceX",
+  }}
+  dates="Jun 2021 – Sep 2023"
+  location="Los Angeles, CA"
+>
+
+- Served as responsible engineer and primary software operator for four crewed flights, <Photo href="https://science.nasa.gov/mission/dart/" src="/images/companies/dart-launch.webp" caption="DART launch · NASA/Bill Ingalls">NASA’s DART</Photo> mission, and Falcon Heavy’s USSF-44 launch. Crewed missions included Inspiration4, Axiom-1, Crew-4, and Crew-5.
+- Led simulation development for the Falcon program and improved the in-house dynamics simulator’s performance by 30%.
+- Migrated hardware-in-the-loop simulation servers to a new operating system and modernized the test software.
+
+</ResumeJob>
+
+<ResumeJob
+  title="Advanced Robotics Research Engineering Intern"
+  organization="Amazon Robotics"
+  href="https://www.aboutamazon.com/news/tag/robotics"
+  logo={amazon}
+  darkLogo={amazonDark}
+  preview={{
+    src: "/images/companies/amazon-sorting.webp",
+    caption: "Robin sorting packages · Amazon",
+  }}
+  dates="May – Aug 2020"
+  location="Boston, MA"
+>
+
+- Analyzed workcell faults on Robin, Amazon’s robotic package sorter. Designed and deployed fault diagnosis and recovery systems that reduced downtime by 60% in initial tests.
+- Developed vision and path planning software for FANUC robots to pick up dropped products.
+- Presented simulation results to Amazon executives and secured approval for deployment. The simulations projected savings of hundreds of millions of dollars across Amazon’s network.
+
+</ResumeJob>
+
+<ResumeJob
+  title="Advanced Robotics Research Engineering Intern"
+  organization="Amazon Robotics"
+  href="https://www.aboutamazon.com/news/tag/robotics"
+  logo={amazon}
+  darkLogo={amazonDark}
+  preview={{
+    src: "/images/companies/amazon-picking.webp",
+    caption: "Robotic picking in a fulfillment center · Amazon",
+  }}
+  dates="Aug – Dec 2019"
+  location="Boston, MA"
+>
+
+- Demonstrated automated 3D packing with Universal Robots UR10 arms that loaded boxes into carts for transport by truck. Developed perception algorithms in Python and C++ using 2D and 3D cameras and the Point Cloud Library.
+
+</ResumeJob>
+
+<ResumeJob
+  title="Powertrain Firmware Integration Engineering Intern"
+  organization="Tesla"
+  href="https://www.tesla.com/"
+  logo={tesla}
+  preview={{
+    src: "/images/companies/tesla-fremont.webp",
+    caption: "Tesla’s Fremont factory · Steve Jurvetson (CC BY 2.0)",
+  }}
+  dates="Summer 2019"
+  location="Palo Alto, CA"
+>
+
+- Designed and deployed a platform to analyze anonymized powertrain data from over 600,000 cars. It alerted engineers to pause firmware rollouts when failure rates rose above normal.
+- Analyzed fleet data with Python, PySpark, and SQL. Automated Apache Superset reports with Apache Airflow.
+
+</ResumeJob>
+
+<ResumeJob
+  title="Powertrain Firmware Integration Engineering Intern"
+  organization="Tesla"
+  href="https://www.tesla.com/"
+  logo={tesla}
+  preview={{
+    src: "/images/companies/tesla-assembly.webp",
+    caption: "Tesla assembly line · Steve Jurvetson (CC BY 2.0)",
+  }}
+  dates="Summer 2018"
+  location="Palo Alto, CA"
+>
+
+- Developed battery test stands for Model S, Model X, and Model 3 and a cooling system test rack for Tesla Semi. Wrote software to collect data over CAN and fixed three thermal and high-voltage faults.
+- Identified and corrected faults in two assembly cells, increasing Model 3 end-of-line production by 45%.
+
+</ResumeJob>
+
+## Technical Skills
+
+- **Robotics:** Motion planning, machine vision, mechanical and electrical design, hardware-in-the-loop simulation
+- **Programming:** C++, Python, Java, SQL, Robot Operating System (ROS), Point Cloud Library, Docker, Git
+- **Embedded systems:** STM32, ESP32, ChibiOS, real-time Linux, Raspberry Pi, BeagleBone Black/Blue, NVIDIA Jetson
+- **3D CAD:** Design and simulation in Autodesk Inventor, SolidWorks, and PTC Creo Parametric
+- **Rapid prototyping:** FDM and SLA 3D printing, laser cutting, and waterjet cutting
+- **Tools and methods:** Linux, MATLAB, KiCad, Adobe Photoshop and Premiere, Apache Airflow, Superset, Agile (Scrum)
+
+## Education
+
+<ResumeEntryHeader
+  title="M.S./B.S. in Robotics Engineering"
+  organization="Worcester Polytechnic Institute"
+  href="https://www.wpi.edu/"
+  logo={wpi}
+  darkLogo={wpiDark}
+  preview={smallKat}
+>
+
+Graduated May 2021 · GPA 3.6 (M.S.) and 3.4 (B.S.)
+
+</ResumeEntryHeader>
+
+**Teaching Assistant, Robotics Engineering · Jul 2018 – Apr 2021**<br />
+Assisted with junior- and senior-level courses in mobile robotics and robotic manipulators. Rewrote lab exercises to use ROS and MATLAB’s Computer Vision Toolbox.
+
+## Projects [alextac.com/projects](/projects)
+
+**2015–2021 · <Photo href="/projects/project-maverick" src="/images/projects/maverick.jpg" caption="Project Maverick">Project Maverick / MavDrive</Photo>** — Designed, built, and programmed an omnidirectional walking aid. Synchronized four steering motors and four drive motors, then ported the software from Java to ROS using C++ and Python.
+
+**2020–2021 · [WPI Exoskeleton](https://doi.org/10.1115/IMECE2021-73209)** — Designed a customizable knee joint for a rehabilitation exoskeleton using MRI data to match the wearer’s knee flexion and extension. Published three papers, two as first author.
+
+**2018–2019 · <Photo href="/projects/smallkat-mqp" {...smallKat}>SmallKat</Photo>** — Developed footstep and path planning, forward and inverse kinematics, machine vision, and remote debugging tools for an open-source, 3D-printed quadruped.
+
+**2017–2018 · <Photo href="/projects/poverty-stoplight-iqp" src="/images/projects/poverty-stoplight-iqp/iqp_screenshot-dashboard.png" caption="Poverty Stoplight dashboard">Poverty Stoplight</Photo>** — Developed an Android app in Java and a REST API so social workers in Paraguay could synchronize sensitive family data with a secure server.
+
+**2016–2017 · [NASA Space Robotics Challenge](/awards/nasa-src-finalist)** — Developed footstep planning software for NASA’s Valkyrie humanoid and tested it in Gazebo using ROS, C++, and Python with WPI’s Humanoid Robotics Lab.
+
+**2012–2016 · <Photo href="/team2761" src="/images/personal/team2761/team2761_alex.jpg" caption="FIRST Robotics · Team 2761">FIRST Robotics Team 2761</Photo>** — Designed, built, programmed, and tested five full-size robots over four seasons. Served as engineering lead.
+
+## Awards & Publications [alextac.com/awards](/awards)
+
+- **2021** [Design of a Personalized Bio-Mechanical Knee Orthosis](https://doi.org/10.1115/IMECE2021-73209) · ASME IMECE, first author
+- **2021** [Open Source Vicon Toolkit for Motion Capture and Gait Analysis](https://pubmed.ncbi.nlm.nih.gov/34649032/) · Journal article
+- **2021** Development of a Bio-Mechanical Actuated Knee Orthosis for Exoskeletons · Master’s thesis
+- **2019** SmallKat · Honorable mention, second-ranked capstone project in WPI’s Robotics Engineering Department
+- **2018** Inducted into Rho Beta Epsilon, the Robotics Engineering Honor Society
+- **2017** <Photo href="/awards/project-drogo" src="/images/awards/HealthHacksRI2017/HealthHacks17.jpg" caption="Project Drogo at HealthHacksRI">HealthHacksRI</Photo> · First place for Project Drogo
+- **2017** [NASA Space Robotics Challenge](/awards/nasa-src-finalist) · Team finalist
+- **2016** <Photo href="/awards/2016-intel-isef" src="/images/awards/HSScienceFair/ISEF_2016.jpeg" caption="Intel ISEF · 2016">Intel ISEF</Photo> · Second place in Engineering Mechanics and INCOSE Best in Show
+- **2016** [Minor planet 33662 Tacescu](/awards/asteroid-tacescu) named in recognition of Project Maverick
+- **2016** [Google Science Fair](/awards/2016-google-science-fair) · Regional finalist, top 100 worldwide
+- **2016** <Photo href="/awards/tonight-show" src="/images/awards/tonight-show.jpg" caption="Maverick on The Tonight Show">GE Fallonventions</Photo> · Demonstrated Project Maverick on NBC’s The Tonight Show Starring Jimmy Fallon
+- **2015–16** Central California Science Fair · Sweepstakes Award and first place in Engineering in [2015](/awards/2015-central-california-science-fair) and [2016](/awards/2016-central-california-science-fair)
+- **2015** <Photo href="/awards/2015-intel-isef" src="/images/awards/HSScienceFair/2015_ISEF_1.jpg" caption="IEEE award at Intel ISEF · 2015">IEEE President’s Scholarship Award</Photo> at Intel ISEF
+- **2015** <Photo href="/awards/2015-california-science-fair" src="/images/awards/HSScienceFair/2015-California-Science-Fair.jpg" caption="California State Science Fair · 2015">California State Science Fair</Photo> · First place in Applied Mechanics

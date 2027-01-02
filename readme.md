@@ -27,7 +27,7 @@ Here's what you'll find on the site.
 
 ### Prerequisites
 
-- Node.js v20.10+
+- Node.js 22.17+ or 24 LTS
 - pnpm or npm
 
 ### Development Commands
@@ -68,6 +68,23 @@ Content is managed through Markdown/MDX files in the `src/content/` directory:
 - `awards/` - Award and recognition entries
 - `about/` - About page content
 - `homepage/` - Homepage content
+- [`resume/-index.mdx`](src/content/resume/-index.mdx) - Edit the web résumé and PDF together here. Set the logo's `preview` to an object with a `src` and `caption`, or wrap a project link in `<Photo>`. Image paths start at `/images/` and refer to files in `public/images/`. The phone number appears only in the PDF and print layout, but is part of the public HTML.
+
+### Résumé PDF
+
+Open `/resume` and select **Open PDF**. The [Astro integration](scripts/resumePdf.ts) renders the page with its [print styles](src/styles/resume.css) on demand during development and writes `dist/Alex-Tacescu-Resume.pdf` during a production build. Keep the generated PDF out of version control.
+
+The renderer uses bundled Chromium on x64 Linux and installed Chrome on other platforms. Set `CHROMIUM_PATH` to use a specific browser executable.
+
+The [Amazon Robotics](https://commons.wikimedia.org/wiki/File:Amazon_Robotics_logo.svg) and [Tesla](https://commons.wikimedia.org/wiki/File:Tesla_Motors_Logo.svg) wordmarks come from Wikimedia Commons. [Bill Ingalls photographed the DART launch for NASA](https://images.nasa.gov/details/NHQ202111230025).
+
+### Résumé preview photos
+
+- Inversion and WPI use the site's existing photos of Ray in orbit (courtesy of Inversion) and the SmallKat project.
+- The Zenith flight computer photo is from [Inversion’s public photo set](https://x.com/InversionSpace/status/2120221071043613103/photo/4).
+- SpaceX photographed the [Crew-4 launch](https://www.nasa.gov/image-article/spacex-falcon-9-rocket-launches-with-dragon-freedom-crew-ship-4/).
+- [Amazon's fulfillment center gallery](https://www.aboutamazon.com/news/operations/amazon-robotics-robots-fulfillment-center) shows robotic picking and package sorting. These images illustrate the work environment.
+- Steve Jurvetson photographed [New Teslas at the factory](https://commons.wikimedia.org/wiki/File:New_Teslas_at_the_factory.jpg) and [Tesla auto bots](https://commons.wikimedia.org/wiki/File:Tesla_auto_bots.jpg). Both photos are licensed under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) and resized and converted to WebP for the site.
 
 ## Configuration
 
