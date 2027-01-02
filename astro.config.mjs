@@ -8,6 +8,7 @@ import remarkCollapse from "remark-collapse";
 import remarkToc from "remark-toc";
 import sharp from "sharp";
 import config from "./src/config/config.json";
+import { resumePdf } from "./scripts/resumePdf.ts";
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,6 +20,7 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap(),
+    resumePdf(new URL(config.site.base_url)),
     AutoImport({
       imports: [
         "@/shortcodes/Button",

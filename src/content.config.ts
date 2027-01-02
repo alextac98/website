@@ -151,6 +151,16 @@ const testimonialSectionCollection = defineCollection({
 // Export collections
 export const collections = {
   // Pages
+  resume: defineCollection({
+    loader: glob({ pattern: "-index.mdx", base: "src/content/resume" }),
+    schema: z.object({
+      ...commonFields,
+      name: z.string(),
+      email: z.string().email(),
+      location: z.string(),
+      phone: z.string().optional(),
+    }),
+  }),
   homepage: homepageCollection,
   blog: blogCollection,
   pages: pagesCollection,

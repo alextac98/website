@@ -1,0 +1,41 @@
+---
+import { Image } from "astro:assets";
+import ResumePhoto, { type Preview } from "@/components/ResumePhoto.astro";
+
+export interface Props {
+  title?: string;
+  organization: string;
+  href: string;
+  logo: ImageMetadata;
+  darkLogo?: ImageMetadata;
+  preview: Preview;
+}
+
+const { title, organization, href, logo, darkLogo, preview } = Astro.props;
+---
+
+<header class="resume-entry-header">
+  <div>
+    <h3>
+      {title}
+      <a class:list={{ "company-only": !title }} href={href}>{organization}</a>
+    </h3>
+    <slot />
+  </div>
+  <ResumePhoto logo href={href} {...preview}>
+    {
+      [logo, darkLogo].map(
+        (image) =>
+          image && (
+            <Image
+              src={image}
+              alt={organization}
+              width={Math.min(480, image.width)}
+              format={image.format === "svg" ? "svg" : "webp"}
+              loading="eager"
+            />
+          ),
+      )
+    }
+  </ResumePhoto>
+</header>

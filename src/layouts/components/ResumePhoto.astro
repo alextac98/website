@@ -1,0 +1,233 @@
+---
+import { Image } from "astro:assets";
+import { LuCamera } from "react-icons/lu";
+
+export interface Preview {
+  src: string;
+  caption: string;
+  position?: string;
+}
+
+interface Props extends Preview {
+  href: string;
+  logo?: boolean;
+}
+
+const { src, caption, href, logo, position } = Astro.props;
+const images = import.meta.glob<{ default: ImageMetadata }>(
+  "/public/images/**/*.{jpeg,jpg,png,webp}",
+);
+const id = `photo-${crypto.randomUUID()}`;
+---
+
+<resume-photo class:list={{ "logo-preview": logo }}
+  ><a class:list={{ "resume-logo": logo }} href={href} aria-describedby={id}
+    ><slot /></a
+  ><button
+    type="button"
+    popovertarget={id}
+    aria-expanded="false"
+    aria-label={`Preview photo of ${caption}`}
+    ><LuCamera aria-hidden="true" /></button
+  ><span popover="auto" id={id}>
+    <Image
+      src={images[`/public${src}`]()}
+      alt=""
+      width={720}
+      format="webp"
+      style={{ objectPosition: position }}
+    />
+    {caption}
+  </span></resume-photo
+>
+
+<script>
+  import {
+    autoUpdate,
+    computePosition,
+    flip,
+    offset,
+    shift,
+  } from "@floating-ui/dom";
+
+  class ResumePhoto extends HTMLElement {
+    private stopPositioning?: () => void;
+
+    disconnectedCallback(): void {
+      this.stopPositioning?.();
+    }
+
+    connectedCallback(): void {
+      const button = this.querySelector("button")!;
+      const photo = this.querySelector<HTMLElement>("[popover]")!;
+      const article = this.closest("article") ?? this;
+      if (!photo.showPopover) {
+        button.hidden = true;
+        return;
+      }
+      let pinned = false;
+
+      const show = (): void => {
+        if (photo.matches(":popover-open")) return;
+        photo.showPopover();
+        this.stopPositioning = autoUpdate(this, photo, async () => {
+          // Align with the trigger, using the page margin when there's room.
+          const page = article.getBoundingClientRect();
+          const trigger = this.getBoundingClientRect();
+          if (
+            pinned &&
+            (trigger.bottom <= 0 || trigger.top >= window.innerHeight)
+          ) {
+            photo.hidePopover();
+            return;
+          }
+          const left = trigger.left + trigger.width / 2 < window.innerWidth / 2;
+          const wide = page.left > photo.offsetWidth + 20;
+          const gap = left
+            ? trigger.left - page.left
+            : page.right - trigger.right;
+          const { x, y } = await computePosition(this, photo, {
+            strategy: "fixed",
+            placement: wide ? (left ? "left" : "right") : "top",
+            middleware: [
+              offset(wide ? gap + 10 : 10),
+              flip(),
+              shift({ padding: 12, crossAxis: true }),
+            ],
+          });
+          photo.style.left = `${x}px`;
+          photo.style.top = `${y}px`;
+        });
+        button.setAttribute("aria-expanded", "true");
+      };
+      const dismiss = (): void => {
+        if (!pinned) photo.hidePopover();
+      };
+      photo.onbeforetoggle = (event): void => {
+        if (event.newState === "closed") {
+          this.stopPositioning?.();
+          pinned = false;
+          button.setAttribute("aria-expanded", "false");
+        }
+      };
+      this.onpointerenter = (event): void => {
+        if (event.pointerType === "mouse") show();
+      };
+      this.onpointerleave = dismiss;
+      this.addEventListener("focusin", (event): void => {
+        if ((event.target as Element).matches(":focus-visible")) show();
+      });
+      this.addEventListener("focusout", dismiss);
+      button.onclick = (event): void => {
+        event.preventDefault();
+        if (pinned) return photo.hidePopover();
+        show();
+        pinned = true;
+      };
+    }
+  }
+
+  customElements.define("resume-photo", ResumePhoto);
+</script>
+
+<style>
+  .logo-preview {
+    text-align: center;
+  }
+
+  .logo-preview a {
+    display: block;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .logo-preview button {
+      display: none;
+    }
+  }
+
+  button {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    margin-inline: 0.18em;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 50%;
+    color: var(--link);
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  button[aria-expanded="true"],
+  button:hover {
+    color: var(--paper);
+    background: var(--link);
+  }
+
+  [popover] {
+    display: none;
+    position: fixed;
+    pointer-events: none;
+    inset: auto;
+    margin: 0;
+    padding: 7px 7px 9px;
+    width: min(335px, 90vw);
+    border-radius: 13px;
+    background: var(--paper);
+    color: var(--heading);
+    border: 1px solid var(--line);
+    box-shadow: 0 8px 32px #07152d30;
+    font: 600 15px/1.4 var(--font-primary);
+    text-align: center;
+  }
+
+  :popover-open {
+    display: block;
+  }
+
+  [popover] img {
+    width: 100%;
+    height: auto;
+    max-height: min(210px, 32vh);
+    object-fit: cover;
+    object-position: center 16%;
+    border-radius: 8px;
+    margin-bottom: 7px;
+  }
+
+  @media (min-width: 1440px) {
+    [popover] {
+      width: min(335px, 50vw - 490px);
+    }
+
+    [popover] img {
+      max-height: 36vh;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :popover-open {
+      animation: reveal 160ms ease-out;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(5px) scale(0.97);
+      }
+    }
+  }
+
+  @media (pointer: coarse) {
+    button {
+      width: 2em;
+      height: 2em;
+    }
+  }
+
+  @media print {
+    button,
+    [popover] {
+      display: none !important;
+    }
+  }
+</style>

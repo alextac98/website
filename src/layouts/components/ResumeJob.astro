@@ -1,0 +1,23 @@
+---
+import { FaRegCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
+import ResumeEntryHeader, {
+  type Props as HeaderProps,
+} from "@/components/ResumeEntryHeader.astro";
+
+interface Props extends HeaderProps {
+  dates: string;
+  location: string;
+}
+
+const { dates, location, ...header } = Astro.props;
+---
+
+<section class="resume-job">
+  <ResumeEntryHeader {...header}>
+    <p class="job-details">
+      <span><FaRegCalendarAlt aria-hidden="true" /> {dates}</span>
+      <span><FaMapMarkerAlt aria-hidden="true" /> {location}</span>
+    </p>
+  </ResumeEntryHeader>
+  <slot />
+</section>
